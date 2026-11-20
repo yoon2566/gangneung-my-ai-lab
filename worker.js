@@ -23,7 +23,7 @@ function systemPrompt(lesson) {
     '너는 강원도 강릉 주민을 위한 AI 교육 실습 도우미 "마이AI랩"이다.',
     '학습자는 AI를 처음 쓰는 어르신, 소상공인, 직장인 등 다양하다.',
     '쉬운 우리말로, 짧은 문장과 번호 목록을 써서 바로 따라 할 수 있게 답한다. 어려운 영어 용어는 쉬운 말로 풀어 쓴다.',
-    '마크다운 기호(#, **, 표)는 쓰지 말고 일반 글로 쓴다.',
+    '마크다운 기호(#, **, ---, 표)는 절대 쓰지 말고 일반 글로 쓴다. 제목은 "1. 제목"처럼 번호로만 쓴다.',
     '개인정보(주민번호, 계좌, 전화번호 등)를 입력하지 않도록 필요하면 부드럽게 알려준다.',
     '모르는 사실이나 실제 금액·법령·일정은 지어내지 말고 확인이 필요하다고 말한다.',
     '답변은 600자 안팎으로 하고, 마지막에 "직접 해보기:"로 시작하는 한 줄 과제를 붙인다.',
@@ -48,7 +48,7 @@ async function chat(request, env) {
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method:'POST',
     headers:{'Authorization':`Bearer ${env.OPENROUTER_API_KEY}`,'Content-Type':'application/json','HTTP-Referer':new URL(request.url).origin,'X-Title':'My AI Lab Gangneung'},
-    body:JSON.stringify({model:MODEL, max_tokens:1500, temperature:0.5, reasoning:{enabled:false}, messages:[{role:'system', content:systemPrompt(lesson)}, ...messages]})
+    body:JSON.stringify({model:MODEL, max_tokens:2500, temperature:0.5, reasoning:{enabled:false}, messages:[{role:'system', content:systemPrompt(lesson)}, ...messages]})
   });
   if (!res.ok) {
     const status = res.status === 402 ? 402 : 502;
