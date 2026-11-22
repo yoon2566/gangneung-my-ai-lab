@@ -1,6 +1,6 @@
 import html from './index.html';
 
-const MODEL = 'anthropic/claude-haiku-5.5';
+const MODEL = 'anthropic/claude-opus-5.5';
 const MAX_TURNS = 12;        // 한 번에 보내는 대화 수
 const MAX_CHARS = 2000;      // 메시지 하나의 최대 글자 수
 const PER_MINUTE = 8;        // 같은 접속자 1분당 요청 수 (인스턴스 단위 간이 제한)
@@ -48,9 +48,10 @@ async function chat(request, env) {
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method:'POST',
     headers:{'Authorization':`Bearer ${env.OPENROUTER_API_KEY}`,'Content-Type':'application/json','HTTP-Referer':new URL(request.url).origin,'X-Title':'My AI Lab Gangneung'},
-    body:JSON.stringify({model:MODEL, max_tokens:2500, temperature:0.5, reasoning:{enabled:false}, messages:[{role:'system', content:systemPrompt(lesson)}, ...messages]})
+    body:JSON.stringify({model:MODEL, max_tokens:8000, reasoning:{effort:'medium', exclude:true}, messages:[{role:'system', content:systemPrompt(lesson)}, ...messages]})
   });
   if (!res.ok) {
+    console.log('openrouter', res.status, (await res.text()).slice(0, 300));
     const status = res.status === 402 ? 402 : 502;
     return json({error: status === 402 ? '체험용 AI 사용 한도를 모두 썼어요.' : 'AI 응답을 받지 못했어요.'}, status);
   }
