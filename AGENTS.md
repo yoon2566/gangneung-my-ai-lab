@@ -5,5 +5,7 @@
 - 공개 사이트: https://gangneung-my-ai-lab.yoon2566.workers.dev
 - 저장소: https://github.com/yoon2566/gangneung-my-ai-lab
 - index.html은 독립 실행 가능한 원본이다. worker.js에서 텍스트 모듈로 가져와 서비스한다.
+- public/files.js(파일 만들기, window.LabFiles)와 public/samples.js(22개 예시 파일)도 텍스트 모듈로 가져와 /files.js, /samples.js로 서비스한다. wrangler rules 글롭은 "**/public/*.js"를 써야 한다("public/**"는 JS로 묶여 실패).
+- 이 폴더(구글 드라이브)에 Bash/node로 쓴 파일은 저장이 안 될 수 있다. 파일 수정은 Write/Edit 도구로 하고 다시 읽어 확인한다.
 - Cloudflare API multipart 업로드: worker.js는 application/javascript+module, index.html은 text/plain, metadata.main_module은 worker.js.
 - 실제 AI 연결 전까지 예시 모드 안내를 유지한다.
