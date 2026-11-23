@@ -196,11 +196,30 @@ function pngData(o){if(!previewCache.has(o))previewCache.set(o,canvasOf(o).toDat
 // ---- 공개 기능 ----
 function kindOf(i){return (LESSON_FILES[i]||{}).kind||null}
 function sample(i){const s=(window.LabSamples||[])[i];return s?JSON.parse(JSON.stringify(s)):null}
+// 미리보기용 간단 계산: 셀 참조(B2), + - * / ( ), SUM/AVERAGE/MIN/MAX(범위). 못 풀면 수식 그대로 둔다.
+function calcRows(rows){
+  const col=s=>s.split('').reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1;
+  const memo={},busy={};
+  const val=(r,c)=>{const k=r+','+c;if(k in memo)return memo[k];if(busy[k])throw 0;busy[k]=1;const raw=(rows[r]||[])[c];let v=raw;
+    if(typeof raw==='string'&&raw.startsWith('='))v=evalF(raw.slice(1));else if(typeof raw==='string'&&raw.trim()!==''&&!isNaN(raw))v=Number(raw);
+    busy[k]=0;return memo[k]=v};
+  const num=v=>typeof v==='number'?v:(v===''||v==null?0:(isNaN(v)?(()=>{throw 0})():Number(v)));
+  const range=(a,b)=>{const m1=a.match(/^([A-Z]+)(\d+)$/),m2=b.match(/^([A-Z]+)(\d+)$/);const out=[];for(let r=Math.min(+m1[2],+m2[2]);r<=Math.max(+m1[2],+m2[2]);r++)for(let c=Math.min(col(m1[1]),col(m2[1]));c<=Math.max(col(m1[1]),col(m2[1]));c++){const v=val(r-1,c);if(typeof v==='number')out.push(v);else if(typeof v==='string'&&v.trim()!==''&&!isNaN(v))out.push(Number(v))}return out};
+  const FN={SUM:a=>a.reduce((s,x)=>s+x,0),AVERAGE:a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0,MIN:a=>a.length?Math.min(...a):0,MAX:a=>a.length?Math.max(...a):0};
+  function evalF(f){
+    let s=f.toUpperCase().replace(/\s+/g,'');
+    s=s.replace(/(SUM|AVERAGE|MIN|MAX)\(([A-Z]+\d+):([A-Z]+\d+)\)/g,(_,fn,a,b)=>'('+FN[fn](range(a,b))+')');
+    s=s.replace(/\$?([A-Z]+)\$?(\d+)/g,(_,c,r)=>'('+num(val(+r-1,col(c)))+')');
+    if(!/^[\d.+\-*/()eE]+$/.test(s))throw 0;
+    const v=Function('return ('+s+')')();if(typeof v!=='number'||!isFinite(v))throw 0;return Math.round(v*100)/100;
+  }
+  return rows.map((r,ri)=>r.map((c,ci)=>{if(typeof c==='string'&&c.startsWith('=')){try{return val(ri,ci)}catch{return c}}return c}));
+}
 function previewHTML(o){
   if(!o)return '';
   const e=escapeHtml,table=rows=>'<table>'+rows.map((r,i)=>'<tr>'+r.map(c=>'<'+(i?'td':'th')+'>'+e(c)+'</'+(i?'td':'th')+'>').join('')+'</tr>').join('')+'</table>';
   if(o.type==='hwpx')return '<div class="pv-doc"><h3>'+e(o.title)+'</h3>'+documentBlocks(o).map(b=>b.type==='table'?table(b.rows):b.type==='heading'?'<h4>'+e(b.text)+'</h4>':'<p>'+e(b.text)+'</p>').join('')+'</div>';
-  if(o.type==='xlsx')return '<div class="pv-doc"><h3>'+e(o.title)+'</h3>'+table(o.rows||[])+'</div>';
+  if(o.type==='xlsx'){const rows=calcRows(o.rows||[]);return '<div class="pv-doc"><h3>'+e(o.title)+'</h3><div class="pv-scroll"><table class="pv-sheet">'+rows.map((r,i)=>'<tr>'+r.map(c=>{const t=i?'td':'th',n=typeof c==='number';return '<'+t+(n?' class="num"':'')+'>'+e(n?c.toLocaleString('ko-KR'):c)+'</'+t+'>'}).join('')+'</tr>').join('')+'</table></div></div>'}
   if(o.type==='pptx')return '<div class="pv-slides">'+(o.slides||[]).map((s,i)=>{const body=Array.isArray(s.body)?'<ul>'+s.body.map(x=>{const t=x&&typeof x==='object'?x.text:x,lv=x&&typeof x==='object'&&Number(x.level)>0?' class="sub"':'';return '<li'+lv+'>'+e(t)+'</li>'}).join('')+'</ul>':s.body?'<p>'+e(s.body)+'</p>':'';return '<div class="pv-slide'+(i?'':' cover')+'"><span class="pv-num">'+(i+1)+'</span><strong>'+e(s.title)+'</strong>'+body+'</div>'}).join('')+'</div>';
   if(o.type==='flow'||o.type==='poster')return '<img class="pv-img" alt="'+e(o.title)+' 그림 미리보기" src="'+pngData(o)+'">';
   if(o.type==='html')return '<iframe class="pv-frame" sandbox="allow-scripts" title="웹페이지 미리보기" srcdoc="'+e(o.html)+'"></iframe>';
