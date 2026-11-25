@@ -8,4 +8,6 @@
 - public/files.js(파일 만들기, window.LabFiles)와 public/samples.js(22개 예시 파일)도 텍스트 모듈로 가져와 /files.js, /samples.js로 서비스한다. wrangler rules 글롭은 "**/public/*.js"를 써야 한다("public/**"는 JS로 묶여 실패).
 - 이 폴더(구글 드라이브)에 Bash/node로 쓴 파일은 저장이 안 될 수 있다. 파일 수정은 Write/Edit 도구로 하고 다시 읽어 확인한다.
 - Cloudflare API multipart 업로드: worker.js는 application/javascript+module, index.html은 text/plain, metadata.main_module은 worker.js.
-- 실제 AI 연결 전까지 예시 모드 안내를 유지한다.
+- 파일: index.html(화면·수업 22개·마크다운 보기), worker.js(SYSTEM_PROMPT, splitReply, OpenRouter 대화, OpenAI 그림, MOCK), public/files.js(파일 만들기·그림 PNG), public/samples.js(수업별 예시 파일), README.md.
+- 비밀 환경변수: OPENROUTER_API_KEY(대화), OPENAI_API_KEY(그림). 값은 출력·저장·커밋하지 않는다.
+- 파일 종류는 수업이 아니라 AI 답의 코드블록이 정한다. 화면 문구는 처음 쓰는 어르신 기준의 쉬운 말("수업", "AI와 대화", "따라 해보기", "파일 받기")로 쓴다.

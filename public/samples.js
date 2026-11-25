@@ -1,6 +1,6 @@
 // 마이 AI 랩 수업별 준비된 예시 파일 (window.LabSamples)
 // 순서는 index.html lessons와 같다. AI에 연결하지 못할 때와 "예시 파일 받기"에서 쓴다.
-// 형식은 worker.js FILE_PROMPTS와 같다 (hwpx/pptx/xlsx/html/flow/poster).
+// 형식은 worker.js SYSTEM_PROMPT의 파일 형식과 같다 (hwpx/pptx/xlsx/html/flow/poster).
 window.LabSamples=[
 // 1.1 AI 기본 사용법
 {type:'hwpx',title:'나의 첫 질문 카드',blocks:[

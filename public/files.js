@@ -4,39 +4,17 @@
 (function(){
 'use strict';
 
-// 수업 순서(index.html lessons)와 같은 순서. kind: 파일 종류, hint: AI에게 알려 줄 파일 내용(150자 이하).
-const LESSON_FILES=[
-  {kind:'hwpx',hint:'나의 첫 질문 카드. 처음 질문과 고친 질문을 나란히 적고, 대상·목적·형식을 정리한 표를 넣어요.'},
-  {kind:'hwpx',hint:'정보 확인 체크리스트 표. 열은 확인 항목, 확인 방법, 확인(□)으로 하고 개인정보·사실·저작권을 나눠요.'},
-  {kind:'hwpx',hint:'강릉 소개글 한 편과, 같은 내용을 말투별(따뜻하게·짧게·정중하게)로 바꾼 문구 비교표.'},
-  {kind:'poster',hint:'포스터 시안. 제목, 부제, 핵심 문구 2~4줄, 어울리는 색 2개. footer에는 이미지 만드는 AI에 넣을 이미지 요청문을 한 문장으로.'},
-  {kind:'hwpx',hint:'홍보송 가사지. 분위기·빠르기·길이를 정리한 표 다음에 1절, 후렴, 2절 가사를 소제목과 함께 적어요.'},
-  {kind:'pptx',hint:'15초 영상 장면 구성표. 첫 장은 표지, 그다음 장면마다 한 장씩 화면·자막·시간(초)을 적어요.'},
-  {kind:'pptx',hint:'동화책이나 사진첩의 쪽별 구성. 첫 장은 표지, 쪽마다 한 장씩 짧은 이야기와 그림 설명을 적어요.'},
-  {kind:'hwpx',hint:'노트북LM에 물어볼 질문 목록 표. 열은 번호, 질문, 확인할 출처로 하고 끝에 출처 확인 방법을 적어요.'},
-  {kind:'hwpx',hint:'구글 스티치에 넣을 홈페이지 디자인 요청서. 대상, 첫 화면, 화면 순서, 색과 글씨, 휴대폰 화면 조건을 표와 문단으로.'},
-  {kind:'flow',hint:'자동화 흐름도. 예약 실행부터 노션 저장, 실패 알림까지 순서대로 단계를 적고 단계마다 짧은 설명(note)을 붙여요.'},
-  {kind:'hwpx',hint:'사업계획서 초안. 사업 개요, 문제, 해결 방법 문단과 일정표, 예산표를 넣어요. 확인 안 된 수치는 "확인 필요"로 적어요.'},
-  {kind:'pptx',hint:'6장 발표자료. 표지, 문제, 대상, 해결, 실행 일정, 기대 효과 순서로 장마다 핵심 문장과 짧은 항목을 넣어요.'},
-  {kind:'xlsx',hint:'견적서. 첫 줄은 품목·수량·단가·금액, 금액은 =B2*C2 같은 수식, 마지막 줄 합계는 =SUM 수식. 예시 값은 가상이라고 적어요.'},
-  {kind:'xlsx',hint:'자료실 정리표. 폴더, 넣을 자료, 파일 이름 규칙, 보기 권한, 편집 권한 열로 기초·중급·고급·결과물 폴더를 정리해요.'},
-  {kind:'pptx',hint:'브랜드 기획안 5장. 표지, 이름 후보, 브랜드 문장, 색과 로고 방향, 제품 사진 방향.'},
-  {kind:'html',hint:'가상 상품 소개 페이지. 대표 문구, 제품 설명, 특징 3개, 문의 안내를 담고 휴대폰에서 한 줄로 보이게 해요.'},
-  {kind:'html',hint:'실제로 동작하는 준비물 체크리스트 앱. 항목 추가, 완료 표시, 삭제, 남은 개수 표시. 큰 버튼과 쉬운 말.'},
-  {kind:'flow',hint:'AI 연결 구조도. 브라우저 질문부터 서버 확인, AI 호출, 답 보여주기까지 단계와 짧은 설명. 키는 서버에만 둔다는 점을 넣어요.'},
-  {kind:'hwpx',hint:'지역 서비스 기획서. 해결할 불편, 필요한 데이터 항목 표, 검색 조건, 출처·갱신일 표시, 정보가 없을 때 안내를 적어요.'},
-  {kind:'hwpx',hint:'배포 체크리스트 표. 단계, 확인할 일, 확인(□) 열로 등록 전·GitHub·Cloudflare·배포 후·되돌리기를 나눠요.'},
-  {kind:'xlsx',hint:'사용자 테스트 기록지. 과제, 성공 여부, 막힌 곳, 도움 요청, 사용자 의견, 고칠 점 열. 과제 3개를 줄마다 적어요.'},
-  {kind:'hwpx',hint:'심화 프로젝트 계획. 고른 분야, 목표, 준비물 표, 안전 확인, 첫 결과물과 시험 방법을 적어요.'}
-];
+// 파일 종류는 수업이 아니라 AI 답의 코드블록이 정한다 (worker.js splitReply).
 
 const LOAD_FAIL='파일 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';
 const BUILD_FAIL='파일을 만들지 못했어요. 잠시 후 다시 눌러 주세요.';
-const KAKAO_MSG='오른쪽 위 메뉴에서 "다른 브라우저로 열기"를 눌러 주세요.';
-const LABELS={hwpx:'한글(.hwpx)',pptx:'PPT(.pptx)',xlsx:'엑셀(.xlsx)',html:'웹페이지(.html)',flow:'그림(.png)',poster:'그림(.png)'};
-const EXT={hwpx:'hwpx',pptx:'pptx',xlsx:'xlsx',html:'html',flow:'png',poster:'png'};
+const KAKAO_MSG='카카오톡 안에서는 파일을 못 받아요. 오른쪽 위 ⋮ → "다른 브라우저로 열기"를 눌러 주세요.';
+const LABELS={hwpx:'한글 파일 받기',pptx:'PPT 파일 받기',xlsx:'엑셀 파일 받기',html:'웹페이지 파일 받기',flow:'그림 파일 받기',poster:'그림 파일 받기',image:'그림 파일 받기'};
+const EXT={hwpx:'hwpx',pptx:'pptx',xlsx:'xlsx',html:'html',flow:'png',poster:'png',image:'png'};
 const MIME={hwpx:'application/hwp+zip',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',html:'text/html;charset=utf-8',png:'image/png'};
-const HELP={hwpx:'한컴오피스나 한컴독스 앱에서 열려요',pptx:'오피스 앱이나 구글 문서에서 열려요',xlsx:'오피스 앱이나 구글 문서에서 열려요'};
+const HELP={hwpx:"받은 파일은 '한글' 앱으로 열어요",pptx:"받은 파일은 'PPT' 앱으로 열어요",xlsx:"받은 파일은 '엑셀' 앱으로 열어요",image:'이 그림은 그림 전용 AI(GPT Image)가 그렸어요'};
+const B64=/^[A-Za-z0-9+/=]+$/;
+function imageBlob(o){const s=atob(String(o.b64||'')),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new Blob([b],{type:MIME.png})}
 const FONT='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
 
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -194,7 +172,6 @@ const previewCache=new WeakMap();
 function pngData(o){if(!previewCache.has(o))previewCache.set(o,canvasOf(o).toDataURL('image/png'));return previewCache.get(o)}
 
 // ---- 공개 기능 ----
-function kindOf(i){return (LESSON_FILES[i]||{}).kind||null}
 function sample(i){const s=(window.LabSamples||[])[i];return s?JSON.parse(JSON.stringify(s)):null}
 // 미리보기용 간단 계산: 셀 참조(B2), + - * / ( ), SUM/AVERAGE/MIN/MAX(범위). 못 풀면 수식 그대로 둔다.
 function calcRows(rows){
@@ -222,6 +199,7 @@ function previewHTML(o){
   if(o.type==='xlsx'){const rows=calcRows(o.rows||[]);return '<div class="pv-doc"><h3>'+e(o.title)+'</h3><div class="pv-scroll"><table class="pv-sheet">'+rows.map((r,i)=>'<tr>'+r.map(c=>{const t=i?'td':'th',n=typeof c==='number';return '<'+t+(n?' class="num"':'')+'>'+e(n?c.toLocaleString('ko-KR'):c)+'</'+t+'>'}).join('')+'</tr>').join('')+'</table></div></div>'}
   if(o.type==='pptx')return '<div class="pv-slides">'+(o.slides||[]).map((s,i)=>{const body=Array.isArray(s.body)?'<ul>'+s.body.map(x=>{const t=x&&typeof x==='object'?x.text:x,lv=x&&typeof x==='object'&&Number(x.level)>0?' class="sub"':'';return '<li'+lv+'>'+e(t)+'</li>'}).join('')+'</ul>':s.body?'<p>'+e(s.body)+'</p>':'';return '<div class="pv-slide'+(i?'':' cover')+'"><span class="pv-num">'+(i+1)+'</span><strong>'+e(s.title)+'</strong>'+body+'</div>'}).join('')+'</div>';
   if(o.type==='flow'||o.type==='poster')return '<img class="pv-img" alt="'+e(o.title)+' 그림 미리보기" src="'+pngData(o)+'">';
+  if(o.type==='image')return B64.test(String(o.b64||''))?'<img class="pv-img pv-photo" width="1024" height="1024" alt="'+e(o.title)+' 그림" src="data:image/png;base64,'+o.b64+'">':'';
   if(o.type==='html')return '<iframe class="pv-frame" sandbox="allow-scripts" title="웹페이지 미리보기" srcdoc="'+e(o.html)+'"></iframe>';
   return '';
 }
@@ -233,6 +211,7 @@ async function make(o){
   else if(o.type==='xlsx'){await need('jszip');await need('xlsx');blob=new Blob([await buildXlsx(o)],{type:MIME.xlsx})}
   else if(o.type==='pptx'){await need('pptx');blob=new Blob([await buildPptx(pptxReady(o))],{type:MIME.pptx})}
   else if(o.type==='html')blob=new Blob([o.html||''],{type:MIME.html});
+  else if(o.type==='image'){if(!B64.test(String(o.b64||'')))throw new Error('image');blob=imageBlob(o)}
   else blob=await new Promise((ok,no)=>canvasOf(o).toBlob(b=>b?ok(b):no(new Error('png')),'image/png'));
   return {blob,name:safeName(o.title)+'.'+ext,label:LABELS[o.type]};
 }
@@ -260,9 +239,9 @@ async function download(o,button,doneText='다시 받기'){
 function openHtml(o){
   const page='<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeHtml(o.title||'웹페이지')+'</title><style>html,body{margin:0;height:100%}iframe{display:block;border:0;width:100%;height:100%}</style><iframe sandbox="allow-scripts" title="'+escapeHtml(o.title||'웹페이지')+'" srcdoc="'+escapeHtml(o.html||'')+'"></iframe></html>';
   const url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
-  const w=window.open(url,'_blank');if(!w)tell('새 창을 열지 못했어요. 파일 내려받기를 눌러 주세요.');
+  const w=window.open(url,'_blank');if(!w)tell("새 창을 열지 못했어요. '웹페이지 파일 받기'를 눌러 주세요.");
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 
-window.LabFiles={LESSON_FILES,LABELS,HELP,kindOf,sample,previewHTML,make,download,openHtml};
+window.LabFiles={LABELS,HELP,sample,previewHTML,make,download,openHtml};
 })();
