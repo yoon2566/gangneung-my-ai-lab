@@ -8,7 +8,9 @@ const MAX_TURNS = 10;           // 한 번에 보내는 대화 수
 const USER_CHARS = 2000;        // 사용자 메시지 최대 글자 수
 const ASSISTANT_CHARS = 14000;  // AI 메시지 최대 글자 수 (직전 파일 내용 포함, 웹페이지 12000자)
 const MAX_TOKENS = 6000;
-const PER_MINUTE = 20;          // 같은 접속자 1분당 요청 수 (인스턴스 단위 간이 제한)
+const PER_MINUTE = 20;          // 같은 기기 1분당 요청 수
+const IP_PER_MINUTE = 600;      // 같은 IP(교실 와이파이 등) 전체 1분당 상한
+const ipHits = new Map();
 const IMAGE_PER_10MIN = 3;      // 같은 접속자 10분당 그림 수
 const HTML_LIMIT = 12000;       // 이보다 긴 웹페이지는 파일로 쓰지 않는다
 const hits = new Map();
@@ -275,7 +277,11 @@ async function monoRouter(env, messages, effort, system) {
 async function chat(request, env) {
   const mock = env.MOCK === '1';
   if (!mock && !env.MONOROUTER_KEY) return json({error:'AI 연결이 아직 설정되지 않았어요.'}, 503);
-  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  // 교실처럼 여러 기기가 같은 와이파이(같은 IP)를 써도 막히지 않게, 기기별로 센다. IP 전체에는 넉넉한 상한만 둔다.
+  const ipAddr = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const cid = String(request.headers.get('X-Client-Id') || '').toLowerCase();
+  const ip = ipAddr + '|' + (/^[a-z0-9]{8,40}$/.test(cid) ? cid : 'noid');
+  if (over(ipHits, ipAddr, 60000, IP_PER_MINUTE)) return json({error:'지금 사용하는 사람이 많아요. 1분 뒤에 다시 보내 주세요.'}, 429);
   if (over(hits, ip, 60000, PER_MINUTE)) return json({error:'조금 빨라요. 1분 뒤에 다시 보내 주세요.'}, 429);
   let body;
   try { body = await request.json(); } catch { return json({error:'요청 형식이 올바르지 않아요.'}, 400); }
