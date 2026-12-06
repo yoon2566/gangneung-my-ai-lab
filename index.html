@@ -33,90 +33,86 @@
 .topbar{flex:none}
 @media(min-width:1100px){.topbar{height:4rem;display:flex;align-items:center;gap:1.5rem;padding:0 1.5rem;border-bottom:1px solid var(--line)}.topbar header{display:contents}.topbar .brand{order:0}.topbar .top{order:1;flex:1;min-width:0;height:auto;border:0;padding:0}.topbar .headright{order:2}.topbar .progress-info{display:none}}
 
-/* 모바일(899px 이하): 카카오톡 대화방처럼 보이기. 데스크톱에는 영향 없음 */
-.room{display:none}
-@keyframes kkdot{0%,80%,100%{opacity:.35;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+/* 모바일(899px 이하): 아래 탭 [배움][대화]. 배움 = AI 선생님과 주고받으며 배우기, 대화 = 자유 대화. 데스크톱에는 영향 없음 */
+.room,#tutor,.m-dots{display:none}
+@keyframes mdot{0%,70%,100%{opacity:.3;transform:translateY(0)}35%{opacity:1;transform:translateY(-3px)}}
 @media(max-width:899px){
 html{font-size:106.25%}
-.topbar{display:flex;align-items:center;gap:2px;height:56px;padding:0 4px;background:#BACEE0;border-bottom:1px solid rgba(0,0,0,.06)}
-.topbar header,.topbar .headright,.topbar .top,.topbar .nav-right{display:contents}
-.topbar .brand,.topbar .progress-info,.topbar .levels,.topbar .position,.topbar .nav-text{display:none}
-#openCourses{order:0;width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%;background:transparent;color:#1a1a1a}
-#openCourses:hover,#prev:hover:not(:disabled),#next:hover{background:rgba(0,0,0,.07)}
+.topbar{display:flex;align-items:center;gap:4px;height:56px;padding:0 12px 0 4px;background:#fff;border-bottom:1px solid #e6e9e3}
+.topbar header,.topbar .headright{display:contents}
+.topbar .brand,.topbar .progress-info,.topbar .top{display:none}
+#openCourses{order:0;width:48px;height:48px;min-height:48px;padding:0;justify-content:center;border-radius:12px;background:transparent;color:#292d29}
+#openCourses:hover{background:#f0f1eb}
 #openCourses svg{width:24px;height:24px}#openCourses .desktop-label,#openCourses .mobile-label{display:none}
-.room{display:block;order:1;flex:1;min-width:0;padding:0 4px}
-.room-title{font-size:17px;font-weight:700;line-height:1.3;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.room-sub{font-size:12px;line-height:1.3;color:#4a5662;white-space:nowrap}
-#prev{order:2}#next{order:3}
-.topbar #prev,.topbar #next{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#1a1a1a}
-.tabs,.practicebar{display:none}
-.frame{background:#BACEE0}
-.chat{background:#BACEE0;padding:12px 10px 16px;overflow-x:hidden}
+.room{display:block;order:1;flex:1;min-width:0}
+.room-title{font-size:17px;font-weight:700;line-height:1.3;color:#292d29;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-sub{font-size:13px;line-height:1.3;color:#6f756a;white-space:nowrap}
+/* 아래 탭 */
+main.layout{order:1}
+.tabs{order:2;display:grid;grid-template-columns:1fr 1fr;height:auto;flex:none;border-top:1px solid #e3e7e0;border-bottom:0;background:#fff;padding:0 0 env(safe-area-inset-bottom)}
+.tabs button{position:relative;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:#fff;font-size:15px;font-weight:600;color:#70766b}
+.tabs button[aria-selected=true]{color:#22703C;background:#EEF6F0;box-shadow:inset 0 3px #2F8F4E}
+#tabDot{position:absolute;top:9px;left:calc(50% + 9px)}
+#tabDot .chat-dot{width:10px;height:10px;margin:0;background:#E5484D;border:2px solid #fff;box-sizing:content-box}
+/* 배움: AI 선생님과 주고받으며 배우기 */
+.lesson{padding:16px 12px 20px;background:#F3F6F1;overflow-x:hidden}
+.lesson>:not(#tutor){display:none!important}
+#tutor{display:block}
+.t-row{display:flex;align-items:flex-start;gap:8px;margin:0 0 8px;min-width:0}
+.t-row.me{justify-content:flex-end;margin:14px 0}
+.t-avatar{flex:none;width:40px;height:40px}.t-avatar svg{width:40px;height:40px}
+.t-col{min-width:0;max-width:calc(100% - 56px);display:flex;flex-direction:column;align-items:flex-start}
+.t-cont{margin-left:48px}
+.t-name{margin:0 0 4px 2px;font-size:13px;color:#4d5a50}
+.t-bubble{min-width:0;max-width:100%;padding:10px 14px;border:1px solid #E0E6DD;border-radius:6px 18px 18px 18px;background:#fff;font-size:17px;line-height:1.6;color:#1f261f;overflow-wrap:anywhere}
+.t-row.me .t-bubble{max-width:80%;border-color:#2F8F4E;border-radius:18px 6px 18px 18px;background:#2F8F4E;color:#fff}
+.t-quote{margin:8px 0 0;padding:8px 12px;border-left:3px solid #8CC49C;border-radius:6px;background:#F3F8F4;font-size:16px}
+.t-file{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 14px;border:1px solid #CFE0D3;border-radius:12px;background:#F3F8F4;font-size:15px;font-weight:600;color:#22703C}
+.t-replies{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:12px 0 4px}
+.t-reply{min-height:48px;padding:6px 18px;border:1.5px solid #2F8F4E;border-radius:9999px;background:#fff;font-size:16px;font-weight:600;color:#22703C;white-space:normal}
+.t-reply.primary{background:#2F8F4E;color:#fff}
+.t-typing{display:flex;align-items:center;min-height:46px}
+/* 대화: 하이쿠 채팅 모양 */
+.practice,.frame{background:#faf9f6}
+.practicebar{min-height:52px;padding:0 10px 0 16px;background:#faf9f6;border-bottom:0}
+.practice-title{font-size:15px;font-weight:600;color:#292d29;letter-spacing:-.3px}.practice-title svg{display:none}
+.practicebar #clear{min-height:44px;padding:0 13px;border:1px solid #dfe3d8;border-radius:12px;background:#fff;font-size:14px;color:#56604c}
+.practicebar #clear:hover{background:#eef1e8}
+.chat{background:#faf9f6;padding:12px 14px 20px;overflow-x:hidden;color:#292d29}
 .chat-inner{max-width:none}
-.kk-row{display:flex;align-items:flex-start;gap:8px;margin:0 0 14px;min-width:0}
-.kk-row.me{justify-content:flex-end}
-.kk-avatar{flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden}
-.kk-avatar svg{width:40px;height:40px}
-.kk-body{flex:1 1 auto;min-width:0;max-width:calc(100% - 48px);display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.kk-name{font-size:13px;color:#3f4b57;margin:0 0 -2px 2px}
-.kk-bubble{position:relative;min-width:0;max-width:100%;padding:9px 12px;border-radius:14px;background:#fff;color:#111;font-size:17px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 1px rgba(0,0,0,.05)}
-.kk-bubble.tail{border-top-left-radius:4px}
-.kk-bubble.tail::before{content:"";position:absolute;top:0;left:-6px;width:8px;height:10px;background:#fff;clip-path:polygon(100% 0,0 0,100% 100%)}
-.kk-row.me .kk-bubble{max-width:80%;background:#FEE500;color:#191919;border-top-right-radius:4px}
-.kk-row.me .kk-bubble::after{content:"";position:absolute;top:0;right:-6px;width:8px;height:10px;background:#FEE500;clip-path:polygon(0 0,100% 0,0 100%)}
-.kk-bubble:has(.filebox),.kk-bubble:has(.md-table){width:100%}
-.kk-bubble .md>:last-child{margin-bottom:0}
-.kk-bubble .filebox{margin-top:10px;padding:8px;background:#F5F7F9}
-.kk-bubble .file-preview{max-width:100%}
-.kk-meta{font-size:12px;color:#46525e;margin-left:2px}
-.kk-note{margin:0 0 4px;font-size:13px;color:#6b7580;white-space:normal}
-.kk-intro .kk-bubble{white-space:normal}
-.kk-intro p{margin:0 0 6px}.kk-intro .kk-bubble>:last-child{margin-bottom:0}
-.kk-hello{font-weight:600}
-.kk-ltitle{display:block;font-size:18px;line-height:1.4;margin:2px 0 6px}
-.kk-small{font-size:14px;color:#5d6670}
-.kk-link{min-height:44px;padding:0;border:0;background:none;font-size:15px;font-weight:600;color:#1a1a1a;text-decoration:underline;text-underline-offset:3px}
-.kk-steps{list-style:none;margin:4px 0;padding:0}
-.kk-steps label{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:9px 0;border-top:1px solid #eef0f2;cursor:pointer}
-.kk-steps li:first-child label{border-top:0}
-.kk-steps input{appearance:none;flex:none;width:24px;height:24px;margin:0;border:2px solid #c4c4c4;border-radius:50%;cursor:pointer}
-.kk-steps input:checked{background:#3E8E41 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10 3 3 7-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain;border-color:#3E8E41}
-.kk-steps label:has(input:checked) span{color:#8f8f8f}
-.kk-hint{border-top:1px solid #eef0f2;margin-top:4px}
-.kk-hint summary{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:600;cursor:pointer}
-.kk-hint p{margin:0 0 4px;font-size:15px;color:#4a4a4a}
-.kk-chip{display:block;width:100%;min-height:44px;padding:10px 14px;border:0;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.1);text-align:left;white-space:normal;font-size:16px;line-height:1.5;color:#1a1a1a}
-.kk-chip-label{display:block;margin-bottom:4px;font-weight:700;color:#1a1a1a}
-.kk-chip:hover{background:#fafafa}
-.kk-chip.kk-chip2{width:auto;padding:0 18px;border-radius:9999px;font-weight:600;display:flex;align-items:center}
-.kk-divider{display:flex;justify-content:center;margin:2px 0 16px}
-.kk-clear{min-height:44px;padding:0 16px;border:0;border-radius:9999px;background:rgba(255,255,255,.65);font-size:14px;font-weight:600;color:#333}
-.kk-typing{display:flex;flex-direction:column;gap:4px;white-space:normal}
-.kk-dots{display:flex;gap:5px;padding:4px 0}
-.kk-dots i{width:8px;height:8px;border-radius:50%;background:#9aa5b1;animation:kkdot 1.2s infinite ease-in-out}
-.kk-dots i:nth-child(2){animation-delay:.15s}.kk-dots i:nth-child(3){animation-delay:.3s}
-.kk-wait{font-size:14px;color:#5d6670;white-space:pre-line}
-.compose{background:#fff;border-top:1px solid #e6e8ea;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.message{margin-bottom:26px;font-size:17px;color:#292d29}
+.message.user{max-width:88%;padding:10px 16px;border-radius:23px;background:#eeefe8;line-height:1.7}
+.message.assistant{line-height:1.8}
+.message-label{font-size:12px;font-weight:400;color:#9a8670}
+.message .filebox{border-color:#e1e3db;background:#f4f5ef}
+.message .file-download{background:#343a30}
+.welcome h2{font-size:24px;font-weight:500;letter-spacing:-1px;color:#292d29}
+.welcome .welcome-sub,.welcome .welcome-tip{font-size:15px;color:#898c83}
+.welcome .start{background:#343a30}
+.m-dots{display:inline-flex;align-items:center;gap:5px;height:24px;margin-right:6px;vertical-align:middle}
+.m-dots i{width:6px;height:6px;border-radius:50%;background:#929b85;animation:mdot 1.3s infinite ease-in-out}
+.m-dots i:nth-child(2){animation-delay:.15s}.m-dots i:nth-child(3){animation-delay:.3s}
+.compose{padding:4px 12px 10px;background:#faf9f6}
 .compose-inner{max-width:none}
-.mode-strip{background:none;border-radius:0;margin:0;padding:0 4px 4px;justify-content:center;font-size:12px;color:var(--faint)}
-.input-card{display:flex;align-items:flex-end;gap:8px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-.input-card:focus-within{border-color:transparent}
-.input-card textarea{flex:1;min-width:0;min-height:44px;max-height:120px;padding:10px 14px;border:0;border-radius:22px;background:#F4F5F6;box-shadow:inset 0 0 0 1px #e1e4e8;font-size:17px;line-height:1.4}
-.input-card textarea:focus{box-shadow:inset 0 0 0 1.5px #9aa5b1}
+.mode-strip{margin:0;padding:0 4px 6px;border-radius:0;background:none;justify-content:center;font-size:12px;color:#9b9e94}
+.input-card{display:flex;align-items:flex-end;gap:8px;padding:6px 6px 6px 14px;border:1px solid #dedfd7;border-radius:24px;background:#fff;box-shadow:0 5px 24px #333b2910}
+.input-card:focus-within{border-color:#c7cbbf}
+.input-card textarea{flex:1;min-width:0;min-height:44px;max-height:120px;padding:10px 2px;font-size:17px;line-height:1.4;color:#292d29}
+.input-card textarea::placeholder{color:#92958e}
 .composefoot{display:block;height:auto;flex:none}
-.input-card .send{width:44px;min-width:44px;height:44px;padding:0;border-radius:50%;justify-content:center;font-size:0;background:#FEE500;color:#3A1D1D}
+.input-card .send{width:44px;min-width:44px;height:44px;padding:0;border-radius:50%;justify-content:center;font-size:0;background:#343a30;color:#fff}
 .input-card .send svg{width:20px;height:20px}
-.input-card .send.empty{background:#ECECEC;color:#9a9a9a}
-.input-card .send:hover:not(.empty){background:#F2DA00}
-.keyboard-open .topbar{display:none}
+.input-card .send.empty{background:#e9eae4;color:#999e94}
+.input-card .send:hover:not(.empty){background:#525a49}
+.keyboard-open .topbar,.keyboard-open .tabs{display:none}
 }
-@media(max-width:899px) and (max-height:519px){.topbar{display:none}}
-@media(prefers-reduced-motion:reduce){.kk-dots i{animation:none}}
+@media(max-width:899px) and (max-height:519px){.topbar{display:none}.tabs button{min-height:48px;flex-direction:row;gap:6px}.tabs button svg{width:20px;height:20px}}
+@media(prefers-reduced-motion:reduce){.m-dots i{animation:none}}
 </style></head><body><div class="topbar">
 <header><div class="brand">마이 AI 랩</div><div class="headright"><div class="progress-info"><span id="progressText"></span><div class="progress"><i id="progressFill"></i></div></div><button id="openCourses" class="courses-button" aria-label="전체 수업 목록"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="desktop-label">전체 수업</span><span class="mobile-label">수업 목록</span></button></div></header>
 <nav class="top" aria-label="학습 단계"><button id="prev" class="ghost" aria-label="이전 수업"><span class="nav-text">← 이전 수업</span><span class="arrow-only" aria-hidden="true">←</span></button><div class="levels"><button class="level" data-level="0"><span class="circle">1</span><span class="level-label">처음</span></button><i class="connector"></i><button class="level" data-level="1"><span class="circle">2</span><span class="level-label">익숙해지면</span></button><i class="connector"></i><button class="level" data-level="2"><span class="circle">3</span><span class="level-label">도전</span></button></div><div class="nav-right"><span class="position" id="position"></span><button id="next" class="ghost" aria-label="다음 수업"><span class="nav-text" id="nextLabel"></span><span class="arrow-only" aria-hidden="true">→</span></button></div></nav><div class="room"><div class="room-title" id="roomTitle"></div><div class="room-sub" id="roomSub"></div></div></div>
-<div class="tabs" role="tablist" aria-label="보기 전환"><button id="tab-lesson" role="tab" aria-controls="panel-lesson">① 수업 읽기</button><button id="tab-practice" role="tab" aria-controls="panel-practice">② AI와 대화<span id="tabDot" hidden><span class="chat-dot" aria-hidden="true"></span><span class="sr-only">대화 있음</span></span></button></div>
-<main class="layout"><article class="lesson" id="panel-lesson" role="tabpanel" aria-labelledby="tab-lesson"><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><p class="intro" id="intro"></p><p class="output"><span id="output"></span><button type="button" class="output-link" id="sampleFile" hidden>예시 파일 받기</button></p><section class="mission" style="margin-top:1.25rem"><div class="missionhead">따라 해보세요 (3단계)</div><div id="steps"></div></section><button class="example" id="apply"><span class="example-label">예시 질문</span><span id="promptText"></span><span class="example-action">이 질문 그대로 보내보기 →</span></button><details class="hint"><summary>잘 안 될 때 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p id="hint"></p></details><p class="footnote">이름·전화번호는 적지 마세요. AI도 틀릴 수 있어요.</p><button id="nextBottom" class="next-bottom">다음 수업으로 →</button></article>
+<div class="tabs" role="tablist" aria-label="보기 전환"><button id="tab-lesson" role="tab" aria-controls="panel-lesson"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M12 13c-1-3.5-4-5-7.5-4.5.5 3.5 3.5 5 7.5 4.5Z"/><path d="M12 10c1-3.5 4-5 7.5-4.5-.5 3.5-3.5 5-7.5 4.5Z"/></svg><span>배움</span></button><button id="tab-practice" role="tab" aria-controls="panel-practice"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg><span>대화</span><span id="tabDot" hidden><span class="chat-dot" aria-hidden="true"></span><span class="sr-only">새 답이 왔어요</span></span></button></div>
+<main class="layout"><article class="lesson" id="panel-lesson" role="tabpanel" aria-labelledby="tab-lesson"><div id="tutor" class="tutor" aria-live="polite"></div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><p class="intro" id="intro"></p><p class="output"><span id="output"></span><button type="button" class="output-link" id="sampleFile" hidden>예시 파일 받기</button></p><section class="mission" style="margin-top:1.25rem"><div class="missionhead">따라 해보세요 (3단계)</div><div id="steps"></div></section><button class="example" id="apply"><span class="example-label">예시 질문</span><span id="promptText"></span><span class="example-action">이 질문 그대로 보내보기 →</span></button><details class="hint"><summary>잘 안 될 때 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p id="hint"></p></details><p class="footnote">이름·전화번호는 적지 마세요. AI도 틀릴 수 있어요.</p><button id="nextBottom" class="next-bottom">다음 수업으로 →</button></article>
 <section class="practice" id="panel-practice" role="tabpanel" aria-labelledby="tab-practice" aria-label="AI와 대화"><div class="frame"><div class="practicebar"><div class="practice-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/></svg><span id="practiceTitle"></span></div><div class="bar-right"><button id="clear" class="text-button" title="이 수업의 대화 지우기">처음부터 다시</button></div></div><div class="chat" id="chat" role="log" aria-live="polite"></div><form id="form" class="compose"><div class="compose-inner"><div class="mode-strip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7v1"/></svg>이름·전화번호는 적지 마세요</div><div class="input-card"><label for="input" class="sr-only">AI에게 할 말</label><textarea id="input" rows="1" placeholder="여기에 하고 싶은 말을 적으세요" maxlength="4000"></textarea><div class="composefoot"><span class="key-hint">Enter 전송 · Shift+Enter 줄바꿈</span><button class="send empty" id="send" type="submit">보내기<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div></div></form></div></section></main>
 <dialog id="courses" aria-labelledby="dialogTitle"><div class="dialoghead"><h2 id="dialogTitle">전체 수업</h2><button id="closeCourses" class="icon-button" aria-label="목차 닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><p class="dialog-intro">필요한 수업부터 시작해도 괜찮아요.</p><input id="search" type="search" placeholder="수업 검색" aria-label="수업 검색"><div id="courseList"></div></dialog><div class="toast" role="status" id="toast"></div>
 <script src="files.js"></script><script src="samples.js"></script>
@@ -165,29 +161,43 @@ function notify(t){$('toast').textContent=t;clearTimeout(window.toastTimer);wind
 function save(){try{localStorage.setItem('mylab-prototype-v1',JSON.stringify({current,checks}))}catch{notify('이 브라우저에서는 학습 기록을 저장할 수 없어요.')}}
 function completed(i){return Array.isArray(checks[i])&&[0,1,2].every(n=>checks[i].includes(n))}
 function progress(){const count=lessons.filter((_,i)=>completed(i)).length;$('progressText').textContent=mobile.matches?count+'/22':'완료 '+count+' / 22';$('progressFill').style.width=(count/22*100)+'%'}
-function setTab(name,focus=false){activeTab=name;for(const n of ['lesson','practice']){const selected=n===name;const t=$('tab-'+n);t.setAttribute('aria-selected',String(selected));t.tabIndex=selected?0:-1;$('panel-'+n).hidden=mobile.matches&&n==='lesson'}if(focus)$('tab-'+name).focus()}
+function setTab(name,focus=false){activeTab=name;for(const n of ['lesson','practice']){const selected=n===name;const t=$('tab-'+n);t.setAttribute('aria-selected',String(selected));t.tabIndex=selected?0:-1;$('panel-'+n).hidden=mobile.matches&&!selected}if(name==='practice')$('tabDot').hidden=true;if(focus)$('tab-'+name).focus()}
 function resizeInput(){const el=$('input');el.style.height='auto';el.style.height=Math.min(el.scrollHeight,mobile.matches?120:160)+'px';$('send').classList.toggle('empty',!el.value.trim())}
-function render(){const l=lessons[current];$('eyebrow').textContent=groups[l.group].split(' — ')[0]+' · 22개 중 '+(current+1)+'번째';$('title').textContent=l.title;$('intro').textContent=l.intro;$('output').textContent='오늘 만들 것: '+l.output;$('sampleFile').hidden=!(LF&&LF.sample(current));$('sampleFile').textContent='예시 파일 받기';$('promptText').textContent=l.prompt;$('hint').textContent=l.hint;$('position').textContent='22개 중 '+(current+1)+'번째';$('practiceTitle').textContent='AI와 대화 · '+l.title;$('roomTitle').textContent=l.title;$('roomSub').textContent='22개 중 '+(current+1)+'번째';$('prev').disabled=current===0;$('nextLabel').textContent=current===21?'학습 마무리 ✓':'다음 수업 →';$('next').setAttribute('aria-label',current===21?'학습 마무리':'다음 수업');$('nextBottom').hidden=current===21;$('input').value=drafts[current]||'';document.querySelectorAll('.level').forEach((b,i)=>{b.classList.toggle('active',i===l.group);if(i===l.group)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});$('steps').innerHTML=l.steps.map((s,i)=>'<label class="checkrow"><input type="checkbox" data-step="'+i+'" '+(Array.isArray(checks[current])&&checks[current].includes(i)?'checked':'')+'><span>'+escapeHTML(s)+'</span></label>').join('');progress();renderChat();resizeInput()}
-// 모바일: 카카오톡 대화방 모양. 수업 안내는 AI의 첫 말풍선으로 보여준다(화면용, 대화 기록에는 넣지 않음).
-const KK_AVATAR='<div class="kk-avatar" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#DDF2D1"/><path d="M20 32V14" stroke="#3E8E41" stroke-width="2.6" stroke-linecap="round"/><path d="M17.6 26h4.8M17.6 20h4.8" stroke="#2F6E33" stroke-width="1.6" stroke-linecap="round"/><path d="M20 17c-1-4-4.5-6-8.5-5.5 1 3.5 4 5.5 8.5 5.5Z" fill="#5DB35F"/><path d="M20 22c1.2-4 5-6 9-5.2-1.2 3.5-4.5 5.4-9 5.2Z" fill="#4CA14F"/></svg></div>';
-const kkAI=(bubbles,meta='')=>'<div class="kk-row ai">'+KK_AVATAR+'<div class="kk-body"><div class="kk-name">AI 선생님</div>'+bubbles+meta+'</div></div>';
-function kkIntro(){const l=lessons[current],done=Array.isArray(checks[current])?checks[current]:[];return '<div class="kk-intro">'+kkAI('<div class="kk-bubble tail"><p class="kk-hello">안녕하세요! 오늘 함께할 수업이에요.</p><strong class="kk-ltitle">'+escapeHTML(l.title)+'</strong><p>'+escapeHTML(l.intro)+'</p><p class="kk-small">오늘 만들 것: '+escapeHTML(l.output)+'</p>'+(LF&&LF.sample(current)?'<button type="button" class="kk-link" data-sample>예시 파일 받기</button>':'')+'</div><div class="kk-bubble"><p class="kk-hello">이렇게 따라 해 보세요</p><ol class="kk-steps">'+l.steps.map((s,i)=>'<li><label><input type="checkbox" data-step="'+i+'"'+(done.includes(i)?' checked':'')+'><span>'+(i+1)+'. '+escapeHTML(s)+'</span></label></li>').join('')+'</ol><p class="kk-small">해 본 단계는 동그라미를 눌러 표시해요.</p><details class="kk-hint"><summary>잘 안 될 때</summary><p>'+escapeHTML(l.hint)+'</p></details></div><div class="kk-bubble"><p>아래 예시 질문을 누르면 바로 보내져요. 고쳐서 보내도 좋아요.</p></div><button type="button" class="kk-chip" data-example="send"><span class="kk-chip-label">이 질문 보내기 →</span>'+escapeHTML(l.prompt)+'</button><button type="button" class="kk-chip kk-chip2" data-example="edit">고쳐서 보내기</button>')+'</div>'}
-function kkMessage(m,k){if(m.role==='user')return '<div class="kk-row me"><div class="kk-bubble">'+escapeHTML(m.text)+'</div></div>';if(m.kind==='wait')return kkAI('<div class="kk-bubble tail kk-typing"><span class="kk-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="kk-wait">'+escapeHTML(m.text)+'</span></div>');return kkAI('<div class="kk-bubble tail">'+(m.kind==='ai'?md(m.text):'<p class="kk-note">미리 준비한 예시예요</p>'+escapeHTML(m.text))+fileBox(m,k)+'</div>',m.kind==='ai'?'<span class="kk-meta">AI 답은 틀릴 수 있어요</span>':'')}
-function sendExample(){if(busy)return notify('AI가 아직 쓰는 중이에요.');$('input').value=lessons[current].prompt;drafts[current]=$('input').value;send()}
-function renderChat(){const list=conversations[current]||[];$('tabDot').hidden=!list.length;$('input').placeholder=mobile.matches?'메시지를 적어 주세요':'여기에 하고 싶은 말을 적으세요';if(mobile.matches){$('chat').innerHTML='<div class="chat-inner">'+kkIntro()+(list.length?'<div class="kk-divider"><button type="button" class="kk-clear" data-clear>↺ 처음부터 다시</button></div>'+list.map(kkMessage).join(''):'')+'</div>';$('chat').scrollTop=list.length?$('chat').scrollHeight:0;return}const l=lessons[current];$('chat').innerHTML='<div class="chat-inner">'+(list.length?list.map((m,k)=>'<div class="message '+m.role+'">'+(m.role==='assistant'?(m.kind==='ai'?'<div class="message-label">AI의 답 (틀릴 수 있어요)</div>':m.kind==='wait'?'<div class="message-label">AI의 답</div>':'<div class="message-label">미리 준비한 예시예요</div>'):'')+(m.kind==='ai'?md(m.text):escapeHTML(m.text))+fileBox(m,k)+'</div>').join(''):'<div class="welcome"><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#b4b4b4" stroke-width="1.5" aria-hidden="true"><path d="M8 9h32v23H19l-11 8V9Z"/></svg><h2>아무거나 물어보세요.</h2><p class="welcome-sub">어려우면 아래 버튼을 누르세요.</p><button type="button" class="start" id="suggest">예시로 시작하기</button><p class="welcome-tip">문서·PPT·엑셀·그림도 만들어 달라고 해 보세요.</p></div>')+'</div>';if($('suggest'))$('suggest').onclick=apply;$('chat').scrollTop=$('chat').scrollHeight}
+function render(){const l=lessons[current];$('eyebrow').textContent=groups[l.group].split(' — ')[0]+' · 22개 중 '+(current+1)+'번째';$('title').textContent=l.title;$('intro').textContent=l.intro;$('output').textContent='오늘 만들 것: '+l.output;$('sampleFile').hidden=!(LF&&LF.sample(current));$('sampleFile').textContent='예시 파일 받기';$('promptText').textContent=l.prompt;$('hint').textContent=l.hint;$('position').textContent='22개 중 '+(current+1)+'번째';$('practiceTitle').textContent='AI와 대화 · '+l.title;$('roomTitle').textContent=l.title;$('roomSub').textContent='22개 중 '+(current+1)+'번째';$('prev').disabled=current===0;$('nextLabel').textContent=current===21?'학습 마무리 ✓':'다음 수업 →';$('next').setAttribute('aria-label',current===21?'학습 마무리':'다음 수업');$('nextBottom').hidden=current===21;$('input').value=drafts[current]||'';document.querySelectorAll('.level').forEach((b,i)=>{b.classList.toggle('active',i===l.group);if(i===l.group)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});$('steps').innerHTML=l.steps.map((s,i)=>'<label class="checkrow"><input type="checkbox" data-step="'+i+'" '+(Array.isArray(checks[current])&&checks[current].includes(i)?'checked':'')+'><span>'+escapeHTML(s)+'</span></label>').join('');progress();renderChat();resizeInput();syncTutor()}
+// 모바일 배움 탭: AI 선생님이 수업을 짧은 말로 한 단계씩 보내 주는 대본 대화(화면에서만 쓰고 API는 부르지 않음).
+const T_AVATAR='<div class="t-avatar" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#DDF2D1"/><path d="M20 32V14" stroke="#3E8E41" stroke-width="2.6" stroke-linecap="round"/><path d="M17.6 26h4.8M17.6 20h4.8" stroke="#2F6E33" stroke-width="1.6" stroke-linecap="round"/><path d="M20 17c-1-4-4.5-6-8.5-5.5 1 3.5 4 5.5 8.5 5.5Z" fill="#5DB35F"/><path d="M20 22c1.2-4 5-6 9-5.2-1.2 3.5-4.5 5.4-9 5.2Z" fill="#4CA14F"/></svg></div>';
+const tx=s=>escapeHTML(String(s||'')).replace(/\n/g,'<br>');
+const T_LABEL={start:'좋아요, 시작해요',try:'해 볼게요',example:'예시 보여 주세요',next:'다음',ai:'AI에게 직접 해 보기',nextLesson:'다음 수업으로',again:'처음부터 다시 배우기',courses:'수업 목록 보기'};
+const tutors={};
+function tutorOf(i){return tutors[i]||(tutors[i]={log:[],replies:[],step:-1,typing:false,started:false})}
+function tutorHead(prev){return prev==='bot'?'<div class="t-col t-cont">':T_AVATAR+'<div class="t-col"><div class="t-name">AI 선생님</div>'}
+function renderTutor(){if(!mobile.matches)return;const t=tutorOf(current);let h='',prev='';for(const m of t.log){h+=m.from==='me'?'<div class="t-row me"><div class="t-bubble">'+escapeHTML(m.text)+'</div></div>':'<div class="t-row bot">'+tutorHead(prev)+'<div class="t-bubble">'+m.html+'</div></div></div>';prev=m.from}if(t.typing)h+='<div class="t-row bot">'+tutorHead(prev)+'<div class="t-bubble t-typing"><span class="m-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr-only">AI 선생님이 쓰는 중</span></div></div></div>';if(t.replies.length)h+='<div class="t-replies">'+t.replies.map(k=>'<button type="button" class="t-reply'+(['ai','start','nextLesson'].includes(k)?' primary':'')+'" data-reply="'+k+'">'+(k==='next'&&t.step===2?'다 했어요':T_LABEL[k])+'</button>').join('')+'</div>';$('tutor').innerHTML=h;const p=$('panel-lesson');p.scrollTop=p.scrollHeight}
+async function tutorSay(i,msgs,replies){const t=tutorOf(i);t.replies=[];for(const m of msgs){t.typing=true;if(i===current)renderTutor();await new Promise(r=>setTimeout(r,400));t.typing=false;t.log.push({from:'bot',html:m});if(i===current)renderTutor()}t.replies=replies;if(i===current)renderTutor()}
+function tutorStart(){const i=current,t=tutorOf(i);if(t.started)return;t.started=true;const l=lessons[i];tutorSay(i,['안녕하세요! 저는 AI 선생님이에요. 천천히 함께 해 봐요.','오늘 배울 것은<br><b>'+tx(l.title)+'</b>',tx(l.intro),'다 배우면 이것을 만들 수 있어요.<div class="t-quote">'+tx(l.output)+'</div>'+(LF&&LF.sample(i)?'<button type="button" class="t-file" data-tsample>예시 파일 받기</button>':'')],['start'])}
+function tutorStep(i,n){const l=lessons[i];tutorSay(i,['<b>'+(n+1)+'단계 / 3</b><br>'+tx(l.steps[n]),n===0?'어렵게 생각하지 않아도 돼요. 떠오르는 대로 정해 보세요.':n===1?'예를 들면 이렇게 물어볼 수 있어요.<div class="t-quote">'+tx(l.prompt)+'</div>':'잘 안 되면 이렇게 해 보세요.<div class="t-quote">'+tx(l.hint)+'</div>'],n===0?['try','example','next']:['ai','example','next'])}
+function markStep(n){const set=new Set(Array.isArray(checks[current])?checks[current]:[]);set.add(n);checks[current]=[...set];save();progress();const box=$('steps').querySelector('input[data-step="'+n+'"]');if(box)box.checked=true}
+function tutorReply(k){const i=current,t=tutorOf(i),l=lessons[i];if(k==='nextLesson'){if(i<21)go(i+1);return}if(k==='courses'){openCourses();return}if(k==='again'){delete tutors[i];tutorStart();return}
+t.log.push({from:'me',text:k==='next'&&t.step===2?'다 했어요':T_LABEL[k]});t.replies=[];
+if(k==='start'){t.step=0;tutorStep(i,0)}
+else if(k==='try')tutorSay(i,['좋아요! 직접 해 본 다음 “다음”을 눌러요. 바로 AI에게 물어봐도 좋아요.'],['ai','next']);
+else if(k==='ai'){renderTutor();sendExample();tutorSay(i,['대화 탭에서 AI의 답을 확인해 보세요. 다 보면 배움 탭으로 돌아와 이어서 해요.'],['next'])}
+else if(k==='example'){const n=t.step;tutorSay(i,[n===0?'예를 들면 오늘은 이것을 만들어요.<div class="t-quote">'+tx(l.output)+'</div>':n===1?'이 질문을 AI에게 보내면 이런 답이 와요.<div class="t-quote">'+tx(l.answer)+'</div>':'마음에 안 들면 이렇게 다시 부탁해 보세요.<div class="t-quote">“더 짧게 써줘”<br>“더 쉬운 말로 바꿔줘”<br>“예시를 하나 더 넣어줘”</div>'],n===0?['next','ai']:['ai','next'])}
+else if(k==='next'){markStep(t.step);t.step++;if(t.step<3)tutorStep(i,t.step);else tutorSay(i,['잘했어요! 오늘 3단계를 모두 해 봤어요.','<b>한 마디 자랐어요.</b><br>대나무처럼 한 마디씩, 천천히 자라면 돼요.'],i<21?['nextLesson','again']:['courses','again'])}}
+function syncTutor(){if(mobile.matches){tutorStart();renderTutor()}}
+function sendExample(){if(busy)return notify('AI가 아직 쓰는 중이에요.');$('input').value=lessons[current].prompt;drafts[current]=$('input').value;if(mobile.matches)setTab('practice');send()}
+function renderChat(){const list=conversations[current]||[];$('input').placeholder=mobile.matches?'메시지를 적어 주세요':'여기에 하고 싶은 말을 적으세요';const l=lessons[current];$('chat').innerHTML='<div class="chat-inner">'+(list.length?list.map((m,k)=>'<div class="message '+m.role+'">'+(m.role==='assistant'?(m.kind==='ai'?'<div class="message-label">AI의 답 (틀릴 수 있어요)</div>':m.kind==='wait'?'<div class="message-label">AI의 답</div><span class="m-dots" aria-hidden="true"><i></i><i></i><i></i></span>':'<div class="message-label">미리 준비한 예시예요</div>'):'')+(m.kind==='ai'?md(m.text):escapeHTML(m.text))+fileBox(m,k)+'</div>').join(''):'<div class="welcome"><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#b4b4b4" stroke-width="1.5" aria-hidden="true"><path d="M8 9h32v23H19l-11 8V9Z"/></svg><h2>아무거나 물어보세요.</h2><p class="welcome-sub">어려우면 아래 버튼을 누르세요.</p><button type="button" class="start" id="suggest">예시로 시작하기</button><p class="welcome-tip">문서·PPT·엑셀·그림도 만들어 달라고 해 보세요.</p></div>')+'</div>';if($('suggest'))$('suggest').onclick=apply;$('chat').scrollTop=$('chat').scrollHeight}
 function fileBox(m,k){if(!LF||!m.file)return '';const f=m.file,label=LF.LABELS[f.type]||'파일';let preview='';try{preview=LF.previewHTML(f)}catch(e){console.error(e)}return '<div class="filebox">'+(m.sampleFile?'<p class="file-sample">미리 준비한 예시 파일이에요</p>':'')+'<div class="file-preview">'+preview+'</div><button type="button" class="file-download" data-file-msg="'+k+'">'+(m.downloaded?'다시 받기':label)+'</button>'+(f.type==='html'?'<button type="button" class="file-open" data-open-msg="'+k+'">새 창에서 보기</button>':'')+(LF.HELP[f.type]?'<p class="file-help">'+LF.HELP[f.type]+'</p>':'')+'</div>'}
 function apply(){$('input').value=lessons[current].prompt;drafts[current]=$('input').value;if(mobile.matches)setTab('practice');resizeInput();$('input').focus();$('input').setSelectionRange($('input').value.length,$('input').value.length)}
-function go(i){drafts[current]=$('input').value;current=i;document.querySelector('.hint').open=false;if(mobile.matches)setTab('lesson');render();save();$('panel-lesson').scrollTop=0}
+function go(i){drafts[current]=$('input').value;current=i;document.querySelector('.hint').open=false;if(mobile.matches)setTab('lesson');render();save();if(!mobile.matches)$('panel-lesson').scrollTop=0}
 function renderCourses(){const q=$('search').value.trim().toLowerCase();$('courseList').innerHTML=groups.map((g,n)=>{const items=lessons.map((l,i)=>({...l,i})).filter(l=>l.group===n&&(l.title+l.code).toLowerCase().includes(q));return items.length?'<section class="coursegroup"><h3>'+escapeHTML(g)+'</h3>'+items.map(l=>'<button class="courseitem" data-lesson="'+l.i+'" aria-current="'+(l.i===current)+'"><code>'+l.code+'</code><span class="course-name">'+escapeHTML(l.title)+'</span>'+(completed(l.i)?'<span class="done">완료</span>':'')+'</button>').join('')+'</section>':''}).join('')||'<p>검색 결과가 없어요. 다른 단어로 찾아보세요.</p>'}
 function openCourses(){$('search').value='';renderCourses();$('courses').showModal()}
 // 직전 AI 답에 파일이 있으면 그 내용을 붙여 보내 "고쳐줘"가 통하게 한다 (최근 1개만). 그림은 base64 없이 제목·설명만.
 function fileForHistory(f){if(f.type==='html')return f.html;if(f.type==='image')return JSON.stringify({type:'image',title:f.title,prompt:f.prompt});return JSON.stringify(f)}
 function chatHistory(list){const h=list.filter(m=>m.kind!=='wait'),last=h.map(m=>m.role).lastIndexOf('assistant');return h.map((m,k)=>({role:m.role,text:k===last&&m.file?m.text+'\n[방금 만든 파일]\n'+fileForHistory(m.file):m.text}))}
-async function send(){const value=$('input').value.trim();if(!value||busy){$('input').focus();return}const idx=current,l=lessons[idx],list=conversations[idx]||(conversations[idx]=[]);list.push({role:'user',text:value});$('input').value='';drafts[idx]='';resizeInput();busy=true;list.push({role:'assistant',kind:'wait',text:'AI가 쓰는 중이에요. 1분쯤 걸릴 수 있어요.'+(/그림|그려|이미지|사진|로고/.test(value)?'\n그림은 그리는 데 30초쯤 더 걸려요.':'')});renderChat();let reply;try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:chatHistory(list)})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.text)throw new Error(d.error||'');reply={role:'assistant',kind:'ai',text:d.text,file:d.file||null}}catch(e){reply={role:'assistant',kind:'example',text:(e.message?e.message+'\n':'')+'지금은 AI가 쉬고 있어요. 대신 예시를 보여드려요.\n\n'+l.answer,file:LF?LF.sample(idx):null,sampleFile:true}}list.pop();list.push(reply);busy=false;if(idx===current)renderChat()}
+async function send(){const value=$('input').value.trim();if(!value||busy){$('input').focus();return}const idx=current,l=lessons[idx],list=conversations[idx]||(conversations[idx]=[]);list.push({role:'user',text:value});$('input').value='';drafts[idx]='';resizeInput();busy=true;list.push({role:'assistant',kind:'wait',text:'AI가 쓰는 중이에요. 1분쯤 걸릴 수 있어요.'+(/그림|그려|이미지|사진|로고/.test(value)?'\n그림은 그리는 데 30초쯤 더 걸려요.':'')});renderChat();let reply;try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:chatHistory(list)})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.text)throw new Error(d.error||'');reply={role:'assistant',kind:'ai',text:d.text,file:d.file||null}}catch(e){reply={role:'assistant',kind:'example',text:(e.message?e.message+'\n':'')+'지금은 AI가 쉬고 있어요. 대신 예시를 보여드려요.\n\n'+l.answer,file:LF?LF.sample(idx):null,sampleFile:true}}list.pop();list.push(reply);busy=false;if(mobile.matches&&activeTab!=='practice')$('tabDot').hidden=false;if(idx===current)renderChat()}
 $('chat').addEventListener('click',async e=>{const b=e.target.closest('[data-file-msg],[data-open-msg]');if(!b||!LF)return;const m=(conversations[current]||[])[Number(b.dataset.fileMsg??b.dataset.openMsg)];if(!m||!m.file)return;if(b.dataset.openMsg!==undefined){LF.openHtml(m.file);return}if(await LF.download(m.file,b))m.downloaded=true});$('sampleFile').onclick=()=>{const f=LF&&LF.sample(current);if(f)LF.download(f,$('sampleFile'),'예시 파일 받기')};
-$('chat').addEventListener('click',e=>{const b=e.target.closest('[data-example],[data-sample],[data-clear]');if(!b)return;if(b.dataset.example==='send')sendExample();else if(b.dataset.example==='edit')apply();else if(b.hasAttribute('data-sample')){const f=LF&&LF.sample(current);if(f)LF.download(f,b,'예시 파일 받기')}else $('clear').click()});
-$('chat').addEventListener('change',e=>{if(!e.target.matches('input[data-step]'))return;$('steps').onchange(e);const box=$('steps').querySelector('input[data-step="'+e.target.dataset.step+'"]');if(box)box.checked=e.target.checked});
-$('openCourses').onclick=openCourses;$('closeCourses').onclick=()=>$('courses').close();$('search').oninput=renderCourses;$('courseList').onclick=e=>{const b=e.target.closest('[data-lesson]');if(b){go(Number(b.dataset.lesson));$('courses').close()}};document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>go([0,7,14][Number(b.dataset.level)]));$('apply').onclick=()=>{if(busy)return notify('AI가 아직 쓰는 중이에요.');apply();send()};$('prev').onclick=()=>{if(current>0)go(current-1)};$('next').onclick=()=>{if(current<21)go(current+1);else notify('22개 수업을 둘러봤어요. 체크리스트를 완료한 수업은 '+lessons.filter((_,i)=>completed(i)).length+'개예요.')};$('nextBottom').onclick=()=>{if(current<21)go(current+1)};$('steps').onchange=e=>{if(!e.target.matches('input[data-step]'))return;const n=Number(e.target.dataset.step),set=new Set(Array.isArray(checks[current])?checks[current]:[]);e.target.checked?set.add(n):set.delete(n);checks[current]=[...set];save();progress()};$('input').oninput=()=>{drafts[current]=$('input').value;resizeInput()};$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('form').requestSubmit()}};$('form').onsubmit=e=>{e.preventDefault();send()};$('clear').onclick=()=>{conversations[current]=[];drafts[current]='';$('input').value='';resizeInput();renderChat();notify('대화를 지웠어요.')};for(const name of ['lesson','practice'])$('tab-'+name).onclick=()=>setTab(name);document.querySelector('.tabs').onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();setTab(e.key==='Home'?'lesson':e.key==='End'?'practice':activeTab==='lesson'?'practice':'lesson',true)};mobile.addEventListener('change',()=>{setTab(activeTab);progress();renderChat();resizeInput()});setTab(location.hash==='#practice'||location.hash==='#demo'?'practice':'lesson');render();if(location.hash==='#demo'){$('input').value=lessons[current].prompt;send()}if(location.hash==='#dialog')openCourses();
+$('tutor').addEventListener('click',e=>{const b=e.target.closest('[data-reply],[data-tsample]');if(!b)return;if(b.dataset.reply){tutorReply(b.dataset.reply);return}const f=LF&&LF.sample(current);if(f)LF.download(f,b,'예시 파일 받기')});
+$('openCourses').onclick=openCourses;$('closeCourses').onclick=()=>$('courses').close();$('search').oninput=renderCourses;$('courseList').onclick=e=>{const b=e.target.closest('[data-lesson]');if(b){go(Number(b.dataset.lesson));$('courses').close()}};document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>go([0,7,14][Number(b.dataset.level)]));$('apply').onclick=()=>{if(busy)return notify('AI가 아직 쓰는 중이에요.');apply();send()};$('prev').onclick=()=>{if(current>0)go(current-1)};$('next').onclick=()=>{if(current<21)go(current+1);else notify('22개 수업을 둘러봤어요. 체크리스트를 완료한 수업은 '+lessons.filter((_,i)=>completed(i)).length+'개예요.')};$('nextBottom').onclick=()=>{if(current<21)go(current+1)};$('steps').onchange=e=>{if(!e.target.matches('input[data-step]'))return;const n=Number(e.target.dataset.step),set=new Set(Array.isArray(checks[current])?checks[current]:[]);e.target.checked?set.add(n):set.delete(n);checks[current]=[...set];save();progress()};$('input').oninput=()=>{drafts[current]=$('input').value;resizeInput()};$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('form').requestSubmit()}};$('form').onsubmit=e=>{e.preventDefault();send()};$('clear').onclick=()=>{conversations[current]=[];drafts[current]='';$('input').value='';resizeInput();renderChat();notify('대화를 지웠어요.')};for(const name of ['lesson','practice'])$('tab-'+name).onclick=()=>setTab(name);document.querySelector('.tabs').onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();setTab(e.key==='Home'?'lesson':e.key==='End'?'practice':activeTab==='lesson'?'practice':'lesson',true)};mobile.addEventListener('change',()=>{setTab(activeTab);progress();renderChat();resizeInput();syncTutor()});setTab(location.hash==='#practice'||location.hash==='#demo'?'practice':'lesson');render();if(location.hash==='#demo'){$('input').value=lessons[current].prompt;send()}if(location.hash==='#dialog')openCourses();
 
 function syncViewport(){if(!mobile.matches){document.body.style.removeProperty('--app-height');document.body.classList.remove('keyboard-open');return}const v=window.visualViewport;const height=v&&v.scale===1?v.height:innerHeight;document.body.style.setProperty('--app-height',height+'px');document.body.classList.toggle('keyboard-open',Boolean(v&&v.scale===1&&v.height<innerHeight*.78&&document.activeElement?.matches('textarea,input')))}
 window.visualViewport?.addEventListener('resize',syncViewport);window.addEventListener('resize',syncViewport);document.addEventListener('focusin',syncViewport);document.addEventListener('focusout',()=>setTimeout(syncViewport,150));syncViewport();

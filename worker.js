@@ -176,9 +176,28 @@ function mockRaw(q) {
   return intro + '\n\n## 이렇게 해 보세요\n- **첫째**, 하고 싶은 일을 적어요\n- 둘째, 보내기를 눌러요\n  - 답을 천천히 읽어요\n\n1. 질문하기\n2. 다시 부탁하기\n\n| 할 일 | 걸리는 시간 |\n|---|---|\n| 질문 | 1분 |\n| 다시 부탁 | 30초 |\n\n<b>꺾쇠</b>는 글자로 보여요.';
 }
 
+// 1순위: 모노라우터(Anthropic 형식, 강사 키). 실패하면 null → OpenRouter로 넘어감.
+const MONO_MODEL = 'claude-opus-5-5';
+async function monoRouter(env, messages) {
+  try {
+    const res = await fetch('https://monogpt.kr/api/monorouter/v1/anthropic/v1/messages', {
+      method:'POST',
+      headers:{'x-api-key':env.MONOROUTER_KEY, 'anthropic-version':'2023-06-01', 'content-type':'application/json'},
+      body:JSON.stringify({model:MONO_MODEL, max_tokens:MAX_TOKENS, system:systemPrompt(), messages})
+    });
+    if (!res.ok) { console.log('monorouter-fallback status=' + res.status + ' ' + (await res.text()).slice(0, 200)); return null; }
+    const data = await res.json();
+    const text = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+    const u = data.usage || {};
+    console.log('monorouter usage in=' + u.input_tokens + ' out=' + u.output_tokens + ' stop=' + data.stop_reason);
+    if (!text) { console.log('monorouter-fallback empty'); return null; }
+    return {text, finish: data.stop_reason === 'max_tokens' ? 'length' : 'stop'};
+  } catch (e) { console.log('monorouter-fallback error ' + e.message); return null; }
+}
+
 async function chat(request, env) {
   const mock = env.MOCK === '1';
-  if (!mock && !env.OPENROUTER_API_KEY) return json({error:'AI 연결이 아직 설정되지 않았어요.'}, 503);
+  if (!mock && !env.MONOROUTER_KEY && !env.OPENROUTER_API_KEY) return json({error:'AI 연결이 아직 설정되지 않았어요.'}, 503);
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   if (over(hits, ip, 60000, PER_MINUTE)) return json({error:'조금 빨라요. 1분 뒤에 다시 보내 주세요.'}, 429);
   let body;
@@ -194,7 +213,11 @@ async function chat(request, env) {
   if (mock) {
     raw = mockRaw(messages[messages.length - 1].content);
     model = 'mock';
+  } else if (env.MONOROUTER_KEY && (raw = await monoRouter(env, messages))?.text) {
+    finish = raw.finish; model = 'monorouter/' + MONO_MODEL; raw = raw.text;
   } else {
+    raw = null;
+    if (!env.OPENROUTER_API_KEY) return json({error:'AI 응답을 받지 못했어요.'}, 502);
     const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method:'POST',
       headers:{'Authorization':`Bearer ${env.OPENROUTER_API_KEY}`,'Content-Type':'application/json','HTTP-Referer':new URL(request.url).origin,'X-Title':'My AI Lab Gangneung'},
