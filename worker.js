@@ -67,7 +67,8 @@ function tutorPrompt(lesson) {
     '- 매 메시지를 짧은 질문이나 "해 보세요"로 끝내 배우는 사람이 답하게 하기.',
     '- 답이 틀려도 칭찬부터 하고 다시 쉽게 설명하기. 손주·가게처럼 누구에게나 맞지 않는 예시 대신 날씨, 밥, 산책처럼 누구나 아는 예시 쓰기.',
     '- 배우는 사람이 연습으로 AI에게 시킬 말을 보내면, 그 말에 실제로 답해 준 뒤 무엇이 좋았는지 한 줄로 알려 주기.',
-    '- 코드블록·표·긴 목록은 쓰지 않기.'
+    '- 코드블록·표·긴 목록은 쓰지 않기.',
+    '- 메시지 맨 끝 줄에는 배우는 사람이 누를 대답 버튼 2개를 꼭 이 모양으로 쓰기: [선택지] 대답1 | 대답2  (각 15자 이내, 배우는 사람 말투로. 문제를 냈으면 보기 그대로 "① ..." "② ...", O/X 문제면 "O" | "X". "잘 모르겠어요"는 화면에 따로 있으니 넣지 않기)'
   ].filter(Boolean).join('\n');
 }
 
@@ -280,7 +281,17 @@ async function chat(request, env) {
     raw = r.text; finish = r.finish; model = 'monorouter/' + MONO_MODEL + '/' + effort + '/fast';
   }
 
-  if (learn) { console.log('learn reply'); return json({text:raw.trim(), file:null, model}); }
+  if (learn) {
+    let text = raw.trim(), choices = [];
+    const k = text.lastIndexOf('[선택지]');
+    if (k >= 0) {
+      const line = text.slice(k + 5).split(String.fromCharCode(10))[0];
+      text = text.slice(0, k).trim();
+      choices = line.split('|').map(x => x.trim().replace(/^["'“”]+|["'“”]+$/g, '').slice(0, 30)).filter(Boolean).slice(0, 2);
+    }
+    console.log('learn reply choices=' + choices.length);
+    return json({text, choices, file:null, model});
+  }
   let {text, file, open} = splitReply(raw);
   let note = '';
   if (file && file.type === 'image') {
