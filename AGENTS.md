@@ -5,9 +5,8 @@
 - 공개 사이트: https://gangneung-my-ai-lab.yoon2566.workers.dev
 - 저장소: https://github.com/yoon2566/gangneung-my-ai-lab
 - index.html은 독립 실행 가능한 원본이다. worker.js에서 텍스트 모듈로 가져와 서비스한다.
-- public/files.js(파일 만들기, window.LabFiles)와 public/samples.js(22개 예시 파일)도 텍스트 모듈로 가져와 /files.js, /samples.js로 서비스한다. wrangler rules 글롭은 "**/public/*.js"를 써야 한다("public/**"는 JS로 묶여 실패).
+- public/files.js(파일 만들기, window.LabFiles)와 public/samples.js(예전 예시 파일)도 텍스트 모듈로 가져와 /files.js, /samples.js로 서비스한다. wrangler rules 글롭은 "**/public/*.js"를 써야 한다("public/**"는 JS로 묶여 실패).
 - 이 폴더(구글 드라이브)에 Bash/node로 쓴 파일은 저장이 안 될 수 있다. 파일 수정은 Write/Edit 도구로 하고 다시 읽어 확인한다.
-- Cloudflare API multipart 업로드: worker.js는 application/javascript+module, index.html은 text/plain, metadata.main_module은 worker.js.
-- 파일: index.html(화면·수업 22개·마크다운 보기), worker.js(SYSTEM_PROMPT, splitReply, OpenRouter 대화, OpenAI 그림, MOCK), public/files.js(파일 만들기·그림 PNG), public/samples.js(수업별 예시 파일), README.md.
-- 비밀 환경변수: OPENROUTER_API_KEY(대화), OPENAI_API_KEY(그림). 값은 출력·저장·커밋하지 않는다.
-- 파일 종류는 수업이 아니라 AI 답의 코드블록이 정한다. 화면 문구는 처음 쓰는 어르신 기준의 쉬운 말("수업", "AI와 대화", "따라 해보기", "파일 받기")로 쓴다.
+- 파일: index.html(화면·19개 수업 데이터), worker.js(SYSTEM_PROMPT, tutorPrompt, splitReply, 모노라우터 대화, OpenAI 그림, 사용량 제한, MOCK), public/files.js(파일 만들기·그림 PNG), README.md.
+- 비밀 환경변수: MONOROUTER_KEY(대화·수업), OPENAI_API_KEY(그림). 값은 출력·저장·커밋하지 않는다.
+- 화면 문구는 처음 쓰는 어르신과 초등 2학년 기준의 쉬운 말로 쓴다. 디자인은 흰색·검정만 쓴다.
