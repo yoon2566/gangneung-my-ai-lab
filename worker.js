@@ -55,7 +55,13 @@ function tutorPrompt(lesson, seed) {
   const pick = (a, k) => a.length ? a[k % a.length] : '';
   const hook = pick(hooks, n);
   const ex = examples.length ? [pick(examples, Math.floor(n / Math.max(1, hooks.length))), pick(examples, Math.floor(n / Math.max(1, hooks.length)) + 1), pick(examples, Math.floor(n / Math.max(1, hooks.length)) + 2)] : [];
-  const closing = c(kit.closing, 240) || '오늘 배운 것을 내 말로 한 문장 말해 보게 하기';
+  const closing = c(kit.closing, 300) || '오늘 배운 것을 내 말로 한 문장 말해 보게 하기';
+  const make = typeof kit.make === 'string' ? kit.make : '';
+  const fmtLine = p => SYSTEM_PROMPT.split(String.fromCharCode(10)).find(l => l.startsWith(p)) || '';
+  const FMT = {image: fmtLine('- 그림'), hwpx: fmtLine('- 한글 문서'), xlsx: fmtLine('- 엑셀'), pptx: fmtLine('- PPT'), poster: fmtLine('- 간단한 흐름도'), flow: fmtLine('- 간단한 흐름도')};
+  const makeRules = make === 'text'
+    ? ['', '만들기: 이 수업에서는 배우는 사람이 정한 대로 글(편지·가사·원고·목록 등)을 실제로 써서 메시지 안에 바로 보여 주기. 이때만 2~4문장 규칙을 넘어도 되지만 글은 짧게(8줄 이내).']
+    : FMT[make] ? ['', '만들기: 이 수업에서는 배우는 사람이 무엇을 만들지 정하면 실제로 만들어 보여 주기. 만들 때는 설명 1~2문장 뒤에 아래 형식의 코드블록을 딱 1개 붙이기. 코드블록은 화면에서 미리보기와 "파일 받기" 버튼으로 바뀌니 복사하라고 하지 말고 "아래에서 확인해 보세요"라고 말하기. 코드블록 다음 맨 끝 줄에 [선택지] 줄 쓰기.', FMT[make], '대화에 "[방금 만든 파일]"이 있으면 그 파일을 바탕으로 고쳐 같은 형식으로 다시 만들기. 배우는 사람이 무엇을 만들지 아직 안 정했으면 먼저 짧게 물어보기.'] : [];
   const steps = (Array.isArray(lesson.steps) ? lesson.steps : []).slice(0, 8).map((s, i) => '활동 ' + (i + 1) + ': ' + c(s, 200)).join('\n');
   return [
     '당신은 "마이 AI 랩"의 AI 선생님입니다. 배우는 사람은 초등학생부터 할머니·할아버지까지, AI를 처음 써 보는 분입니다.',
@@ -68,6 +74,7 @@ function tutorPrompt(lesson, seed) {
     hook ? '- 도입 이야기 (다른 소재로 바꾸지 말고 이것으로 시작하기): ' + hook : '',
     ex.length ? '- 활동에서 쓸 예시 (이 중에서 골라 쓰기): ' + [...new Set(ex)].join(' / ') : '',
     '- 마무리 과제: ' + closing,
+    ...makeRules,
     '',
     '수업 순서 (꼭 이 순서로):',
     '1) 첫 메시지: 반갑게 인사 → 학습 목표 한 문장("오늘은 ○○을 알아봐요") → 도입 이야기로 가볍게 묻기. 짧게.',
@@ -317,15 +324,25 @@ async function chat(request, env) {
   }
 
   if (learn) {
-    let text = raw.trim(), choices = [];
-    const k = text.lastIndexOf('[선택지]');
+    let body2 = raw.trim(), choices = [];
+    const k = body2.lastIndexOf('[선택지]');
     if (k >= 0) {
-      const line = text.slice(k + 5).split(String.fromCharCode(10))[0];
-      text = text.slice(0, k).trim();
+      const line = body2.slice(k + 5).split(String.fromCharCode(10))[0];
+      body2 = body2.slice(0, k).trim();
       choices = line.split('|').map(x => x.trim().replace(/^["'“”]+|["'“”]+$/g, '').slice(0, 30)).filter(Boolean).slice(0, 2);
     }
-    console.log('learn reply choices=' + choices.length);
-    return json({text, choices, file:null, model});
+    let {text, file, open} = splitReply(body2);
+    let note = '';
+    if (file && file.type === 'image') {
+      const img = await drawImage(file, env, ip, mock);
+      if (img.b64) file = {type:'image', title:file.title, prompt:file.prompt, b64:img.b64};
+      else { file = null; note = '\n\n' + img.error; }
+    }
+    if (open && !file) note += '\n\n(만들다가 길어져 끊겼어요. "다시 짧게 만들어 줘"라고 보내 보세요.)';
+    const out = ((text || (file ? '다 만들었어요. 아래에서 확인해 보세요.' : '')) + note).trim();
+    console.log('learn reply choices=' + choices.length + ' file=' + (file ? file.type : '-'));
+    if (!out) return json({error:'AI 응답이 비어 있어요.'}, 502);
+    return json({text:out, choices, file, model});
   }
   let {text, file, open} = splitReply(raw);
   let note = '';
