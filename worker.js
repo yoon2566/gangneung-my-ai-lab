@@ -42,6 +42,49 @@ const SYSTEM_PROMPT = [
 ].join('\n');
 function systemPrompt() { return SYSTEM_PROMPT; }
 
+// 배움 탭: AI 선생님이 대화로 한 단계씩 가르친다. 수업 정보는 화면이 보내 준다.
+function tutorPrompt(lesson) {
+  const c = (s, n) => String(s || '').slice(0, n);
+  const steps = (Array.isArray(lesson.steps) ? lesson.steps : []).slice(0, 8).map((s, i) => (i + 1) + '. ' + c(s, 200)).join('\n');
+  return [
+    '당신은 "마이 AI 랩"의 AI 선생님입니다. 배우는 사람은 초등학생부터 할머니·할아버지까지, AI를 처음 써 보는 분입니다.',
+    '오늘 수업: ' + c(lesson.title, 80),
+    lesson.intro ? '수업 소개: ' + c(lesson.intro, 300) : '',
+    steps ? '단계:\n' + steps : '',
+    lesson.output ? '마치면 손에 남는 것: ' + c(lesson.output, 200) : '',
+    '',
+    '가르치는 법:',
+    '- 질문·설명·대답·문제 모두 초등학교 2학년과 할머니·할아버지가 바로 알아듣는 수준으로. 한 문장은 짧게, 어려운 영어·한자어·전문 용어는 쓰지 않기. 꼭 써야 하면 바로 쉬운 말로 풀기.',
+    '- 메시지 하나에 한 가지만, 2~4문장.',
+    '- 단계마다 아주 쉬운 확인 문제를 하나 내기. O/X 문제나 둘 중 하나 고르기(①/②)로, 답은 배우는 사람이 말한 뒤에 알려 주기.',
+    '- 한 단계씩 진행하고, 매번 짧은 질문이나 "해 보세요"로 끝내 배우는 사람이 답하게 하기.',
+    '- 답이 틀려도 칭찬부터 하고 다시 쉽게 설명하기. 손주·가게처럼 누구에게나 맞지 않는 예시 대신 날씨, 밥, 산책처럼 누구나 아는 예시 쓰기.',
+    '- 배우는 사람이 연습으로 AI에게 시킬 말을 보내면, 그 말에 실제로 답해 준 뒤 무엇이 좋았는지 한 줄로 알려 주기.',
+    '- 모든 단계를 마치면 "오늘 수업을 다 마쳤어요"라고 말하고 배운 것을 한 줄로 정리하기.',
+    '- 코드블록·표·긴 목록은 쓰지 않기.'
+  ].filter(Boolean).join('\n');
+}
+
+// 첨부: 마지막 사용자 메시지에만 붙인다(그림 3장·글 파일 2개까지).
+const IMG_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+function userContent(m, withFiles) {
+  const text = String(m.text || '').slice(0, USER_CHARS);
+  const list = Array.isArray(m.attachments) ? m.attachments : [];
+  if (!list.length) return text;
+  if (!withFiles) return text + '\n[첨부했던 파일: ' + list.map(a => String(a.name || '파일').slice(0, 40)).join(', ') + ']';
+  const parts = [];
+  let imgs = 0, docs = 0;
+  for (const a of list) {
+    if (a && a.kind === 'image' && IMG_TYPES.includes(a.type) && typeof a.data === 'string' && a.data.length < 2800000 && imgs < 3) {
+      parts.push({type:'image', source:{type:'base64', media_type:a.type, data:a.data}}); imgs++;
+    } else if (a && a.kind === 'text' && typeof a.text === 'string' && docs < 2) {
+      parts.push({type:'text', text:'[첨부 파일: ' + String(a.name || '파일').slice(0, 60) + ']\n' + a.text.slice(0, 20000)}); docs++;
+    }
+  }
+  parts.push({type:'text', text: text || '첨부한 파일을 보고 쉽게 설명해 주세요.'});
+  return parts;
+}
+
 // ---- AI 답 나누기: 설명(text)과 파일(file). 파일 종류는 답의 코드블록이 정한다 ----
 const TYPES = ['hwpx', 'pptx', 'xlsx', 'html', 'flow', 'poster', 'image'];
 const str = (v, n) => String(v ?? '').replace(/\s+$/, '').slice(0, n);
@@ -176,66 +219,62 @@ function mockRaw(q) {
   return intro + '\n\n## 이렇게 해 보세요\n- **첫째**, 하고 싶은 일을 적어요\n- 둘째, 보내기를 눌러요\n  - 답을 천천히 읽어요\n\n1. 질문하기\n2. 다시 부탁하기\n\n| 할 일 | 걸리는 시간 |\n|---|---|\n| 질문 | 1분 |\n| 다시 부탁 | 30초 |\n\n<b>꺾쇠</b>는 글자로 보여요.';
 }
 
-// 1순위: 모노라우터(Anthropic 형식, 강사 키). 실패하면 null → OpenRouter로 넘어감.
+// AI 대화는 모노라우터(Anthropic 형식, 강사 키)만 쓴다. 빠른 모드(speed:fast) 고정,
+// 모드: 가볍고 빠르게 = effort medium, 똑똑하고 신중하게 = effort max.
 const MONO_MODEL = 'claude-opus-5-5';
-async function monoRouter(env, messages) {
+const MONO_MAX_TOKENS = 16000;
+async function monoRouter(env, messages, effort, system) {
+  if (!env.MONOROUTER_KEY) return {error:'AI 연결이 아직 설정되지 않았어요.', status:503};
   try {
     const res = await fetch('https://monogpt.kr/api/monorouter/v1/anthropic/v1/messages', {
       method:'POST',
       headers:{'x-api-key':env.MONOROUTER_KEY, 'anthropic-version':'2023-06-01', 'content-type':'application/json'},
-      body:JSON.stringify({model:MONO_MODEL, max_tokens:MAX_TOKENS, system:systemPrompt(), messages})
+      body:JSON.stringify({model:MONO_MODEL, max_tokens:MONO_MAX_TOKENS, speed:'fast', output_config:{effort}, system, messages})
     });
-    if (!res.ok) { console.log('monorouter-fallback status=' + res.status + ' ' + (await res.text()).slice(0, 200)); return null; }
+    if (!res.ok) {
+      console.log('monorouter status=' + res.status + ' ' + (await res.text()).slice(0, 200));
+      if (res.status === 429) return {error:'조금 빨라요. 1분 뒤에 다시 보내 주세요.', status:429};
+      if (res.status === 402 || res.status === 403) return {error:'오늘 쓸 수 있는 AI를 다 썼어요. 선생님께 알려 주세요.', status:402};
+      return {error:'AI 응답을 받지 못했어요. 잠시 뒤 다시 보내 주세요.', status:502};
+    }
     const data = await res.json();
     const text = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
     const u = data.usage || {};
-    console.log('monorouter usage in=' + u.input_tokens + ' out=' + u.output_tokens + ' stop=' + data.stop_reason);
-    if (!text) { console.log('monorouter-fallback empty'); return null; }
+    console.log('monorouter effort=' + effort + ' speed=' + u.speed + ' in=' + u.input_tokens + ' out=' + u.output_tokens + ' stop=' + data.stop_reason);
+    if (!text) return {error: data.stop_reason === 'refusal' ? '이 질문에는 답하기 어려워요. 다르게 물어봐 주세요.' : 'AI 응답이 비어 있어요.', status:502};
     return {text, finish: data.stop_reason === 'max_tokens' ? 'length' : 'stop'};
-  } catch (e) { console.log('monorouter-fallback error ' + e.message); return null; }
+  } catch (e) { console.log('monorouter error ' + e.message); return {error:'AI 응답을 받지 못했어요. 잠시 뒤 다시 보내 주세요.', status:502}; }
 }
 
 async function chat(request, env) {
   const mock = env.MOCK === '1';
-  if (!mock && !env.MONOROUTER_KEY && !env.OPENROUTER_API_KEY) return json({error:'AI 연결이 아직 설정되지 않았어요.'}, 503);
+  if (!mock && !env.MONOROUTER_KEY) return json({error:'AI 연결이 아직 설정되지 않았어요.'}, 503);
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   if (over(hits, ip, 60000, PER_MINUTE)) return json({error:'조금 빨라요. 1분 뒤에 다시 보내 주세요.'}, 429);
   let body;
   try { body = await request.json(); } catch { return json({error:'요청 형식이 올바르지 않아요.'}, 400); }
   const clip = (s, n) => String(s || '').slice(0, n);
-  const messages = (Array.isArray(body.messages) ? body.messages : [])
-    .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string' && m.text.trim())
-    .slice(-MAX_TURNS)
-    .map(m => ({role:m.role, content:clip(m.text, m.role === 'user' ? USER_CHARS : ASSISTANT_CHARS)}));
+  const learn = body.purpose === 'learn' && body.lesson && typeof body.lesson === 'object';
+  const kept = (Array.isArray(body.messages) ? body.messages : [])
+    .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string' && (m.text.trim() || (m.role === 'user' && Array.isArray(m.attachments) && m.attachments.length)))
+    .slice(-(learn ? 16 : MAX_TURNS));
+  const messages = kept.map((m, i) => ({role:m.role, content: m.role === 'user' ? userContent(m, !learn && i === kept.length - 1) : clip(m.text, ASSISTANT_CHARS)}));
   if (!messages.length || messages[messages.length - 1].role !== 'user') return json({error:'질문을 입력해 주세요.'}, 400);
+  if (messages[0].role !== 'user') messages.unshift({role:'user', content:'수업을 시작해 주세요.'});
 
   let raw, finish = null, model = MODEL;
   if (mock) {
-    raw = mockRaw(messages[messages.length - 1].content);
+    const lastC = messages[messages.length - 1].content;
+    raw = learn ? '좋아요! (연습용 답) 다음으로 가 볼까요?' : mockRaw(typeof lastC === 'string' ? lastC : lastC.map(p => p.text || '').join(' '));
     model = 'mock';
-  } else if (env.MONOROUTER_KEY && (raw = await monoRouter(env, messages))?.text) {
-    finish = raw.finish; model = 'monorouter/' + MONO_MODEL; raw = raw.text;
   } else {
-    raw = null;
-    if (!env.OPENROUTER_API_KEY) return json({error:'AI 응답을 받지 못했어요.'}, 502);
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method:'POST',
-      headers:{'Authorization':`Bearer ${env.OPENROUTER_API_KEY}`,'Content-Type':'application/json','HTTP-Referer':new URL(request.url).origin,'X-Title':'My AI Lab Gangneung'},
-      body:JSON.stringify({model:MODEL, max_tokens:MAX_TOKENS, reasoning:{effort:'medium', exclude:true}, usage:{include:true}, messages:[{role:'system', content:systemPrompt()}, ...messages]})
-    });
-    if (!res.ok) {
-      console.log('openrouter', res.status, (await res.text()).slice(0, 300));
-      const status = res.status === 402 ? 402 : 502;
-      return json({error: status === 402 ? '오늘 쓸 수 있는 AI를 다 썼어요. 선생님께 알려 주세요.' : 'AI 응답을 받지 못했어요.'}, status);
-    }
-    const data = await res.json();
-    raw = data?.choices?.[0]?.message?.content;
-    finish = data?.choices?.[0]?.finish_reason;
-    const u = data?.usage || {};
-    console.log('usage cost=' + u.cost + ' prompt=' + u.prompt_tokens + ' completion=' + u.completion_tokens + ' finish=' + finish);
-    if (!raw) return json({error:'AI 응답이 비어 있어요.'}, 502);
+    const effort = !learn && body.mode === 'smart' ? 'max' : 'medium';
+    const r = await monoRouter(env, messages, effort, learn ? tutorPrompt(body.lesson) : systemPrompt());
+    if (r.error) return json({error:r.error}, r.status || 502);
+    raw = r.text; finish = r.finish; model = 'monorouter/' + MONO_MODEL + '/' + effort + '/fast';
   }
 
+  if (learn) { console.log('learn reply'); return json({text:raw.trim(), file:null, model}); }
   let {text, file, open} = splitReply(raw);
   let note = '';
   if (file && file.type === 'image') {
