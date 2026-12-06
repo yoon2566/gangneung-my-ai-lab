@@ -254,14 +254,24 @@ const MONO_MAX_TOKENS = 16000;
 async function monoRouter(env, messages, effort, system) {
   if (!env.MONOROUTER_KEY) return {error:'AI 연결이 아직 설정되지 않았어요.', status:503};
   try {
-    const res = await fetch('https://monogpt.kr/api/monorouter/v1/anthropic/v1/messages', {
-      method:'POST',
-      headers:{'x-api-key':env.MONOROUTER_KEY, 'anthropic-version':'2023-06-01', 'content-type':'application/json'},
-      body:JSON.stringify({model:MONO_MODEL, max_tokens:MONO_MAX_TOKENS, speed:'fast', output_config:{effort}, system, messages})
-    });
+    // 동시에 많이 몰려 429(또는 잠깐 과부하 529·503)가 나면 2~5초 쉬었다가 최대 3번 더 보낸다.
+    const body = JSON.stringify({model:MONO_MODEL, max_tokens:MONO_MAX_TOKENS, speed:'fast', output_config:{effort}, system, messages});
+    let res;
+    for (let attempt = 0; ; attempt++) {
+      res = await fetch('https://monogpt.kr/api/monorouter/v1/anthropic/v1/messages', {
+        method:'POST',
+        headers:{'x-api-key':env.MONOROUTER_KEY, 'anthropic-version':'2023-06-01', 'content-type':'application/json'},
+        body
+      });
+      if (![429, 503, 529].includes(res.status) || attempt >= 3) break;
+      const wait = 2000 + Math.floor(Math.random() * 3000);
+      console.log('monorouter retry status=' + res.status + ' attempt=' + (attempt + 1) + ' wait=' + wait);
+      await res.body?.cancel();
+      await new Promise(r => setTimeout(r, wait));
+    }
     if (!res.ok) {
       console.log('monorouter status=' + res.status + ' ' + (await res.text()).slice(0, 200));
-      if (res.status === 429) return {error:'조금 빨라요. 1분 뒤에 다시 보내 주세요.', status:429};
+      if (res.status === 429) return {error:'지금 사용하는 사람이 많아요. 잠시 뒤 다시 보내 주세요.', status:429};
       if (res.status === 402 || res.status === 403) return {error:'오늘 쓸 수 있는 AI를 다 썼어요. 선생님께 알려 주세요.', status:402};
       return {error:'AI 응답을 받지 못했어요. 잠시 뒤 다시 보내 주세요.', status:502};
     }
