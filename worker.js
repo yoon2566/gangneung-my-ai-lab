@@ -45,7 +45,7 @@ const SYSTEM_PROMPT = [
   '사용자가 파일·문서·PPT·엑셀·웹페이지·그림을 만들어 달라고 할 때만, 답 맨 끝에 코드블록을 딱 1개 붙이세요. 이 코드블록은 화면에서 미리보기와 "파일 받기" 버튼으로 바뀌니, 복사하거나 붙여 넣으라고 안내하지 마세요.',
   '- 한글 문서: ```json {"type":"hwpx","title":"제목","blocks":[{"type":"heading","text":"소제목"},{"type":"paragraph","text":"본문"},{"type":"table","rows":[["머리글1","머리글2"],["내용1","내용2"]]}]} (블록 30개 이하, 표는 table 블록으로, (선택) "size":"large"|"xlarge")',
   '- PPT: ```json {"type":"pptx","title":"제목","slides":[{"title":"표지 제목","body":"부제"},{"title":"제목","body":[{"text":"항목","level":0},{"text":"세부","level":1}]}]} (첫 장은 표지, 12장 이하, 한 장 6줄 이하, (선택) "size":"large"|"xlarge")',
-  '- 엑셀: ```json {"type":"xlsx","title":"제목","rows":[["항목","금액"],["예시",100],["합계","=SUM(B2:B2)"]]} (숫자는 따옴표 없이, 합계는 =SUM 같은 수식, 30줄·8칸 이하, (선택) "size":"large"|"xlarge")',
+  '- 엑셀: ```json {"type":"xlsx","title":"제목","rows":[["항목","금액"],["예시",100],["합계","=SUM(B2:B2)"]]} (숫자는 따옴표 없이, 합계는 =SUM 같은 수식, 30줄·8칸 이하, (선택) "size":"large"|"xlarge"). 사용자가 값을 말하지 않은 숫자 칸은 빈칸("")이나 0으로 두지 말고 그럴듯한 예시 숫자를 채우고, 답 본문에 "숫자는 예시예요. 실제 값을 알려 주시면 바꿔 드릴게요"처럼 예시라고 한 줄 알리기.',
   '- 웹페이지: ```html 코드블록에 <!doctype html>부터 완전한 문서 하나 (CSS·JS는 안에, 외부 주소·이미지 파일·localStorage 없이, 휴대폰에 맞게 큰 글씨, 12000자 이하). 웹페이지는 부탁한 기능만 넣어 짧고 간단하게(되도록 5000자 안쪽, CSS는 꼭 필요한 것만, 주석·꾸밈 애니메이션 없이) 만드세요.',
   '- 그림(사진·일러스트·로고 등): ```json {"type":"image","prompt":"그림 AI에게 줄 자세한 설명(영어나 한국어)","title":"짧은 제목"}',
   '- 간단한 흐름도는 {"type":"flow","title":"제목","steps":[{"text":"단계","note":"짧은 설명"}]}, 글자 포스터는 {"type":"poster","title":"제목","subtitle":"부제","lines":["문구"],"colors":["#1F4E79","#F3E9D2"],"footer":"아랫줄"}도 됩니다.',
@@ -374,9 +374,10 @@ async function monoRouter(env, messages, effort, system) {
     const text = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
     const u = data.usage || {};
     console.log('monorouter effort=' + effort + ' speed=' + u.speed + ' in=' + u.input_tokens + ' out=' + u.output_tokens + ' stop=' + data.stop_reason);
-    if (!text) return {error: data.stop_reason === 'refusal' ? '이 질문에는 답하기 어려워요. 다르게 물어봐 주세요.' : 'AI 응답이 비어 있어요.', status:502};
     // 부하 테스트 기록용: 토큰 사용량을 같이 돌려준다(화면은 이 필드를 쓰지 않는다).
-    const usage = {input_tokens:u.input_tokens || 0, output_tokens:u.output_tokens || 0, cache_creation_input_tokens:u.cache_creation_input_tokens || 0, cache_read_input_tokens:u.cache_read_input_tokens || 0, model:MONO_MODEL, effort, speed:u.speed || 'fast'};
+    const usage ={input_tokens:u.input_tokens || 0, output_tokens:u.output_tokens || 0, cache_creation_input_tokens:u.cache_creation_input_tokens || 0, cache_read_input_tokens:u.cache_read_input_tokens || 0, model:MONO_MODEL, effort, speed:u.speed || 'fast'};
+    // 생각에 토큰을 다 써서 본문이 비면 stop:'max_tokens'를 같이 알려 chat()이 한 번 더 시도하게 한다.
+    if (!text) return {error: data.stop_reason === 'refusal' ? '이 질문에는 답하기 어려워요. 다르게 물어봐 주세요.' : 'AI 응답이 비어 있어요.', status:502, stop:data.stop_reason, usage};
     return {text, usage, finish: data.stop_reason === 'max_tokens' ? 'length' : 'stop'};
   } catch (e) { console.log('monorouter error ' + e.message); return {error:'AI 응답을 받지 못했어요. 잠시 뒤 다시 보내 주세요.', status:502}; }
 }
@@ -407,8 +408,23 @@ async function chat(request, env) {
     raw = learn ? '좋아요! (연습용 답) 다음으로 가 볼까요?' : mockRaw(typeof lastC === 'string' ? lastC : lastC.map(p => p.text || '').join(' '));
     model = 'mock';
   } else {
-    const effort = !learn && body.mode === 'smart' ? 'max' : 'medium';
-    const r = await monoRouter(env, messages, effort, learn ? tutorPrompt(body.lesson, Number(body.seed)) : systemPrompt());
+    // 똑똑 모드 웹페이지: effort max는 생각에 32000토큰을 다 써서 본문이 비거나(502) HTML이 중간에 잘렸다(부하 테스트 크레딧 상위 대부분).
+    // 그래서 웹페이지를 만들거나 고치는 요청은 똑똑 모드여도 high로 낮추고, 그래도 잘리면 medium으로 한 번만 다시 만든다.
+    const smart = !learn && body.mode === 'smart';
+    const lastText = String(kept[kept.length - 1].text || '');
+    const pageReq = smart && (/웹\s*페이지|웹사이트|홈페이지|html|계산기|게임|앱/i.test(lastText) || kept.some(m => m.role === 'assistant' && /<!doctype html|```html/i.test(m.text)));
+    let effort = smart ? (pageReq ? 'high' : 'max') : 'medium';
+    const sys = learn ? tutorPrompt(body.lesson, Number(body.seed)) : systemPrompt();
+    let r = await monoRouter(env, messages, effort, sys);
+    const cutPage = x => x.error ? x.stop === 'max_tokens' : x.finish === 'length' && /```html|<!doctype html/i.test(x.text) && !/<\/html>/i.test(x.text);
+    if (smart && cutPage(r)) {
+      console.log('smart cut -> retry medium (pageReq=' + pageReq + ' effort=' + effort + ')');
+      const first = r.usage;
+      r = await monoRouter(env, messages, 'medium', sys);
+      effort = effort + '>medium';
+      if (first && r.usage) for (const k of ['input_tokens', 'output_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens']) r.usage[k] += first[k] || 0;
+      if (r.usage) { r.usage.effort = effort; r.usage.retried = true; }
+    }
     if (r.error) return json({error:r.error}, r.status || 502);
     raw = r.text; finish = r.finish; usage = r.usage || null; model = 'monorouter/' + MONO_MODEL + '/' + effort + '/fast';
   }
