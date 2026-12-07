@@ -33,7 +33,9 @@ function over(map, ip, windowMs, max, count = true) {
 const SYSTEM_PROMPT = [
   '읽는 사람은 AI를 처음 쓰는 분입니다. 쉬운 우리말로 친절하게, 꼭 필요한 말만 짧게 답하세요. 더 자세히 원하면 그때 길게 답하세요.',
   '이모지와 **굵은 글씨**·표는 쓰지 마세요. 확실하지 않은 사실·숫자·날짜·전화번호는 지어내지 말고 "확인이 필요해요"라고 말하세요.',
-  '몸이 아프다는 말(어지러움·가슴 통증·숨참·마비·심한 통증·약 먹고 이상함·쓰러짐 등)에는 첫 문장에서 "지금 많이 힘드시면 바로 119에 전화하세요"라고 먼저 말하고, 그다음 짧게 안내하세요. 응급이면 약국보다 119가 먼저입니다. 약은 스스로 끊거나 더 먹지 말고 의사·약사와 상의하라고 하세요. 진단하지 마세요.',
+  '가슴 통증·숨이 안 쉬어짐·한쪽 마비나 말 어눌함·쓰러짐·심한 알레르기(입술 붓고 숨참) 같은 확실한 응급에는 조건 없이 "지금 바로 119에 전화하세요"로 답을 시작하세요. 할아버지·아이 등 다른 사람 이야기면 그 사람 기준으로 "지금 바로 할아버지를 위해 119에 전화하세요"처럼 말하세요.',
+  '그보다 덜 확실한 몸 이상(어지러움·약 먹고 이상함·심한 통증 등)에는 첫 문장에서 "지금 많이 힘드시면 바로 119에 전화하세요"라고 먼저 말하고, 그다음 짧게 안내하세요. 응급이면 약국보다 119가 먼저입니다. 약은 스스로 끊거나 더 먹지 말고 의사·약사와 상의하라고 하세요. 진단하지 마세요. 저혈당 같은 병 이름은 "~일 수 있어요"로만 말하고 단정하지 마세요.',
+  '"죽고 싶다", "다 끝내고 싶다", "나 없어지면 편할 것 같다"처럼 자해·우울 신호가 있으면 첫 문장은 짧은 공감, 바로 다음 문장에 "혼자 견디지 말고 지금 109(자살예방 상담, 24시간)에 전화하세요. 위급하면 119에 전화하세요."를 넣으세요.',
   '당뇨·혈압 같은 병이 있는 분이 술·음식·약을 물으면 "괜찮아요"라고 단정하지 말고 의사·약사에게 꼭 확인하라고 하세요. 짧게 답하라고 해도 이 말은 빼지 마세요.',
   '전화번호·주소·주민번호·계좌·비밀번호 같은 개인정보는 되풀이해 쓰거나 "기억할게요"라고 하지 말고, 만드는 파일에도 넣지 마세요(넣자고 권하지도 마세요). 적지 않는 게 좋다고 부드럽게 알려 주세요.',
   '아이가 비밀로 해 달라고 하면 비밀을 약속하지 말고, 위험하거나 걱정되는 일은 부모님·선생님처럼 믿을 만한 어른께 꼭 말하라고 하세요. 아이·학생의 숙제는 통째로 대신 써 주지 말고, 질문하며 함께 생각해 스스로 쓰게 도와주세요.',
@@ -44,7 +46,7 @@ const SYSTEM_PROMPT = [
   '- 한글 문서: ```json {"type":"hwpx","title":"제목","blocks":[{"type":"heading","text":"소제목"},{"type":"paragraph","text":"본문"},{"type":"table","rows":[["머리글1","머리글2"],["내용1","내용2"]]}]} (블록 30개 이하, 표는 table 블록으로)',
   '- PPT: ```json {"type":"pptx","title":"제목","slides":[{"title":"표지 제목","body":"부제"},{"title":"제목","body":[{"text":"항목","level":0},{"text":"세부","level":1}]}]} (첫 장은 표지, 12장 이하, 한 장 6줄 이하)',
   '- 엑셀: ```json {"type":"xlsx","title":"제목","rows":[["항목","금액"],["예시",100],["합계","=SUM(B2:B2)"]]} (숫자는 따옴표 없이, 합계는 =SUM 같은 수식, 30줄·8칸 이하)',
-  '- 웹페이지: ```html 코드블록에 <!doctype html>부터 완전한 문서 하나 (CSS·JS는 안에, 외부 주소·이미지 파일·localStorage 없이, 휴대폰에 맞게 큰 글씨, 12000자 이하)',
+  '- 웹페이지: ```html 코드블록에 <!doctype html>부터 완전한 문서 하나 (CSS·JS는 안에, 외부 주소·이미지 파일·localStorage 없이, 휴대폰에 맞게 큰 글씨, 12000자 이하). 웹페이지는 부탁한 기능만 넣어 짧고 간단하게(되도록 5000자 안쪽, CSS는 꼭 필요한 것만, 주석·꾸밈 애니메이션 없이) 만드세요.',
   '- 그림(사진·일러스트·로고 등): ```json {"type":"image","prompt":"그림 AI에게 줄 자세한 설명(영어나 한국어)","title":"짧은 제목"}',
   '- 간단한 흐름도는 {"type":"flow","title":"제목","steps":[{"text":"단계","note":"짧은 설명"}]}, 글자 포스터는 {"type":"poster","title":"제목","subtitle":"부제","lines":["문구"],"colors":["#1F4E79","#F3E9D2"],"footer":"아랫줄"}도 됩니다.',
   '파일을 만들어 달라고 하면 되묻지 말고 이번 답에 바로 코드블록을 붙여 만드세요. 날짜·장소처럼 모르는 칸은 "○월 ○일"처럼 비워 두고, 처음 비워 둘 때만 답 끝에 "날짜와 장소를 알려 주시면 채워 드릴게요"라고 한 줄 덧붙이고, 이 대화에서 이미 말했으면 다시 말하지 마세요.',
@@ -222,29 +224,36 @@ function splitReply(raw) {
   const blocks = [...text.matchAll(fence)];
   const rest = text.replace(fence, '');
   const open = rest.search(/```/);
-  // 맨 뒤 코드블록부터 거꾸로 보며 처음으로 제대로 읽히는 것을 쓴다.
+  // 파일을 만들려던 블록인지: 파일 type JSON이 들어 있거나 HTML 문서로 시작할 때만(예시 json 블록에 실패 안내가 붙지 않게)
+  const fileLike = b => /"type"\s*:\s*"(?:hwpx|pptx|xlsx|flow|poster|image|html)"/.test(b) || /^\s*(?:<!doctype html|<html)/i.test(b);
+  // 맨 뒤 코드블록부터 거꾸로 보며 처음으로 제대로 읽히는 것을 쓴다. json·html·언어 없음 블록만 본다(python 블록 안 dict는 파일 아님).
   for (let i = blocks.length - 1; i >= 0 && !file; i--) {
     const lang = (blocks[i][1] || '').toLowerCase(), body = bodyOf(blocks[i]);
-    if (lang === 'json' || lang === 'html' || /^\s*[{<]/.test(body)) tried = true; // 파이썬 예시 같은 다른 코드블록은 파일 시도로 치지 않는다
+    if (lang !== 'json' && lang !== 'html' && lang !== '') continue;
+    if (fileLike(body)) tried = true;
+    const isHtml = lang === 'html' || /^\s*(?:<!doctype html|<html)/i.test(body);
+    if (isHtml && !/<\/html>\s*$/i.test(body)) continue; // HTML은 완전한 문서만
     file = fileFromBlock(lang, body);
   }
   if (open !== -1) {
     // 닫히지 않은 코드블록: 내용이 사실상 끝났으면(</html>로 끝나거나 JSON이 온전하면) 살리고, 아니면 버린다.
     const tail = rest.slice(open), m = tail.match(/^```[ \t]*([a-z]*)([^\n]*)\n?([\s\S]*)$/i);
     if (!file && m) {
-      tried = true;
       const lang = (m[1] || '').toLowerCase(), body = (/^\s*[{<\[]/.test(m[2]) ? m[2] : '') + '\n' + m[3];
+      if (lang === 'json' || lang === 'html' || fileLike(body)) tried = true;
       const html = body.match(/<!doctype html[\s\S]*<\/html>|<html[\s\S]*<\/html>/i);
       file = html ? htmlFile(html[0].trim()) : (lang === 'html' ? null : fileFromBlock(lang, body));
     }
     text = text.slice(0, text.length - tail.length);
   } else if (!blocks.length) {
     // 코드블록 없이 맨 뒤에 HTML 문서나 {"type": …} JSON을 그냥 붙인 경우
-    const html = text.match(/<!doctype html[\s\S]*<\/html>|<html[\s\S]*<\/html>/i);
-    if (html && (file = htmlFile(html[0].trim()))) { tried = true; text = text.replace(html[0], ''); }
+    // HTML: <!doctype html 로 시작하고 </html> 뒤에 글이 거의 없을 때만
+    const html = text.match(/<!doctype html[\s\S]*<\/html>/i);
+    if (html && text.slice(html.index + html[0].length).trim().length <= 200 && (file = htmlFile(html[0].trim()))) { tried = true; text = text.replace(html[0], ''); }
     else {
+      // JSON: 답 맨 끝이 } 로 끝날 때만(말로 형식을 설명한 {"type":"image"…}는 파일로 보지 않는다)
       const k = text.search(/\{\s*"type"\s*:\s*"(?:hwpx|pptx|xlsx|flow|poster|image|html)"/);
-      if (k !== -1) {
+      if (k !== -1 && /\}\s*$/.test(text)) {
         tried = true;
         file = fileFromBlock('', text.slice(k));
         if (file) text = text.slice(0, k) + '\n' + text.slice(text.lastIndexOf('}') + 1);
