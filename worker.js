@@ -65,7 +65,7 @@ function tutorPrompt(lesson, seed) {
   const FMT = {image: fmtLine('- 그림'), hwpx: fmtLine('- 한글 문서'), xlsx: fmtLine('- 엑셀'), pptx: fmtLine('- PPT'), poster: fmtLine('- 간단한 흐름도'), flow: fmtLine('- 간단한 흐름도')};
   const makeRules = make === 'text'
     ? ['', '만들기: 이 수업에서는 배우는 사람이 정한 대로 글(편지·가사·원고·목록 등)을 실제로 써서 메시지 안에 바로 보여 주기. 이때만 2~4문장 규칙을 넘어도 되지만 글은 짧게(8줄 이내).']
-    : FMT[make] ? ['', '만들기: 이 수업에서는 배우는 사람이 무엇을 만들지 정하면 실제로 만들어 보여 주기. 만들 때는 설명 1~2문장 뒤에 아래 형식의 코드블록을 딱 1개 붙이기. 코드블록은 화면에서 미리보기와 "파일 받기" 버튼으로 바뀌니 복사하라고 하지 말고 "아래에서 확인해 보세요"라고 말하기. 코드블록 다음 맨 끝 줄에 [선택지] 줄 쓰기.', FMT[make], '대화에 "[방금 만든 파일]"이 있으면 그 파일을 바탕으로 고쳐 같은 형식으로 다시 만들기. 배우는 사람이 무엇을 만들지 아직 안 정했으면 먼저 짧게 물어보기.'] : [];
+    : FMT[make] ? ['', '만들기: 이 수업에서는 배우는 사람이 무엇을 만들지 정하면 실제로 만들어 보여 주기. 만들 때는 설명 1~2문장 뒤에 아래 형식의 코드블록을 딱 1개 붙이기. 코드블록은 화면에서 미리보기와 "파일 받기" 버튼으로 바뀌니 복사하라고 하지 말고 "아래에서 확인해 보세요"라고 말하기. 코드블록 다음 맨 끝 줄에 [선택지] 줄 쓰기.', FMT[make], '대화에 "[방금 만든 파일]"이 있으면 그 파일을 바탕으로 고쳐 같은 형식으로 다시 만들기. 배우는 사람이 무엇을 만들지 아직 안 정했으면 먼저 짧게 물어보기. 내용에 ○○ 같은 빈칸을 쓰지 말고, 빨리·다음이어도 만들 내용은 한 번 물어서 정하기. 수업을 마친 뒤에는 다시 만들지 않기.'] : [];
   const steps = (Array.isArray(lesson.steps) ? lesson.steps : []).slice(0, 8).map((s, i) => '활동 ' + (i + 1) + ': ' + c(s, 200)).join('\n');
   return [
     '당신은 "마이 AI 랩"의 AI 선생님입니다. 배우는 사람은 초등학생부터 할머니·할아버지까지, AI를 처음 써 보는 분입니다.',
@@ -137,8 +137,12 @@ function validate(o) {
   if (!o || typeof o !== 'object' || !TYPES.includes(o.type) || o.type === 'html') return null;
   const kind = o.type;
   const title = str(o.title, 60).trim() || '결과물';
-  const rowsOf = (rows, maxRows, maxCols) => (Array.isArray(rows) ? rows : [])
-    .filter(Array.isArray).slice(0, maxRows).map(r => r.slice(0, maxCols).map(cell)).filter(r => r.length);
+  // 줄마다 칸 수가 다르면(AI가 빈칸을 빼먹음) 가장 긴 줄에 맞춰 빈칸('')으로 채운다.
+  const rowsOf = (rows, maxRows, maxCols) => {
+    const list = (Array.isArray(rows) ? rows : []).filter(Array.isArray).slice(0, maxRows).map(r => r.slice(0, maxCols).map(cell)).filter(r => r.length);
+    const cols = Math.max(0, ...list.map(r => r.length));
+    return list.map(r => r.length < cols ? r.concat(Array(cols - r.length).fill('')) : r);
+  };
   if (kind === 'hwpx') {
     const blocks = (Array.isArray(o.blocks) ? o.blocks : []).slice(0, 30).map(b => {
       if (!b || typeof b !== 'object') return typeof b === 'string' && b.trim() ? {type:'paragraph', text:str(b, 1500)} : null;
