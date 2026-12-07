@@ -11,7 +11,7 @@ const MAX_TOKENS = 6000;
 const PER_MINUTE = 20;          // 같은 기기 1분당 요청 수
 const IP_PER_MINUTE = 600;      // 같은 IP(교실 와이파이 등) 전체 1분당 상한
 const ipHits = new Map();
-const IMAGE_PER_10MIN = 3;      // 같은 접속자 10분당 그림 수
+const IMAGE_PER_MIN = 5;        // 같은 기기 1분당 그림 수
 const HTML_LIMIT = 12000;       // 이보다 긴 웹페이지는 파일로 쓰지 않는다
 const hits = new Map();
 const imageHits = new Map();
@@ -201,13 +201,13 @@ function splitReply(raw) {
 // ---- 그림: OpenAI Images API ----
 const MOCK_PNG = 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAMUlEQVR4nGP4/PISTRHDqAWjFoxaMGrBqAWjFoAskPerpCkatWDUglELRi0YtYAaCACtgGFqAe6CwAAAAABJRU5ErkJggg==';
 const IMAGE_FAIL = '그림을 만들지 못했어요. 잠시 후 다시 해 보세요.';
-const IMAGE_LIMIT = '그림은 10분에 3장까지 그릴 수 있어요. 조금 쉬었다가 다시 해 보세요.';
+const IMAGE_LIMIT = '그림은 1분에 5장까지 그릴 수 있어요. 조금 뒤에 다시 해 보세요.';
 
 async function drawImage(file, env, ip, mock) {
-  if (over(imageHits, ip, 600000, IMAGE_PER_10MIN, false)) return {error:IMAGE_LIMIT};
-  if (mock) { over(imageHits, ip, 600000, IMAGE_PER_10MIN); return {b64:MOCK_PNG}; }
+  if (over(imageHits, ip, 60000, IMAGE_PER_MIN, false)) return {error:IMAGE_LIMIT};
+  if (mock) { over(imageHits, ip, 60000, IMAGE_PER_MIN); return {b64:MOCK_PNG}; }
   if (!env.OPENAI_API_KEY) { console.log('image skipped: no key'); return {error:IMAGE_FAIL}; }
-  over(imageHits, ip, 600000, IMAGE_PER_10MIN);
+  over(imageHits, ip, 60000, IMAGE_PER_MIN);
   try {
     const res = await fetch('https://api.openai.com/v1/images/generations', {
       method:'POST',
