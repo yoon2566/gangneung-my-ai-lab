@@ -44,7 +44,7 @@ const SYSTEM_PROMPT = [
   '- 그림(사진·일러스트·로고 등): ```json {"type":"image","prompt":"그림 AI에게 줄 자세한 설명(영어나 한국어)","title":"짧은 제목"}',
   '- 간단한 흐름도는 {"type":"flow","title":"제목","steps":[{"text":"단계","note":"짧은 설명"}]}, 글자 포스터는 {"type":"poster","title":"제목","subtitle":"부제","lines":["문구"],"colors":["#1F4E79","#F3E9D2"],"footer":"아랫줄"}도 됩니다.',
   '파일을 만들어 달라고 하면 되묻지 말고 이번 답에 바로 코드블록을 붙여 만드세요. 날짜·장소처럼 모르는 칸은 "○월 ○일"처럼 비워 두고, 답 끝에 "날짜와 장소를 알려 주시면 채워 드릴게요"라고 한 줄 덧붙이세요.',
-  '대화에 "[방금 만든 파일]"이 있으면 그 파일을 바탕으로 고쳐 같은 형식(type)으로 다시 만드세요. 다른 형식을 달라고 하지 않았으면 type을 바꾸지 마세요. 고쳐 달라고 한 곳만 바꾸고 나머지 내용·항목·표·장은 하나도 빼지 말고 그대로 두세요.'
+  '대화에 "[방금 만든 파일]"이 있으면 그 파일을 바탕으로 고쳐 같은 형식(type)으로 다시 만드세요. 다른 형식을 달라고 하지 않았으면 type을 바꾸지 마세요. 고쳐 달라고 한 곳만 바꾸고 나머지 내용·항목·표·장은 하나도 빼지 말고 그대로 두세요. 글자 크기·색을 바꿔 달라고 하면 형식을 바꾸지 말고 같은 형식으로 다시 만들어 주고, 받은 파일을 열어 글자를 골라 크기를 키우는 법을 한 줄로 알려 주세요.'
 ].join('\n');
 function systemPrompt() { return SYSTEM_PROMPT; }
 
@@ -186,27 +186,68 @@ function htmlFile(page) {
   return {type:'html', title:str(t ? t[1] : '', 60).trim() || '웹페이지', html:page};
 }
 
+// JSON을 너그럽게 읽는다: 앞뒤 설명이 섞였거나, 끝에 쉼표가 남았거나, 둥근 따옴표를 썼어도 { … } 부분만 꺼내 본다.
+function looseJson(s) {
+  s = String(s || '').trim();
+  try { return JSON.parse(s); } catch {}
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a === -1 || b <= a) return null;
+  const core = s.slice(a, b + 1);
+  for (const t of [core, core.replace(/,\s*([}\]])/g, '$1'), core.replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, '$1')]) {
+    try { return JSON.parse(t); } catch {}
+  }
+  return null;
+}
+// 코드블록 하나의 내용 → 파일(못 읽으면 null)
+function fileFromBlock(lang, body) {
+  body = String(body || '').trim();
+  if (!body) return null;
+  const isHtml = lang === 'html' || /^<!doctype html|^<html/i.test(body);
+  if (isHtml) return htmlFile(body);
+  const o = looseJson(body);
+  return o && o.type === 'html' && typeof o.html === 'string' ? htmlFile(o.html) : validate(o);
+}
+
 function splitReply(raw) {
   let text = String(raw || '');
-  let file = null;
-  const fence = /```[ \t]*([a-z]*)[^\n]*\n([\s\S]*?)```/gi;
+  let file = null, tried = false;
+  // ```json 다음에 줄바꿈 없이 바로 { 가 오는 한 줄짜리, 언어 이름 없는 ``` 도 읽는다.
+  const fence = /```[ \t]*([a-z]*)([^\n`]*)\n?([\s\S]*?)```/gi;
+  const bodyOf = b => (/^\s*[{<\[]/.test(b[2]) ? b[2] : '') + '\n' + b[3];
   const blocks = [...text.matchAll(fence)];
-  // 닫히지 않은 코드블록(답이 잘린 경우)은 버린다
   const rest = text.replace(fence, '');
   const open = rest.search(/```/);
-  if (open !== -1) text = text.slice(0, text.length - (rest.length - open));
-  if (blocks.length && open === -1) {
-    const b = blocks[blocks.length - 1], lang = (b[1] || '').toLowerCase(), body = b[2].trim();
-    if (lang === 'html' || /^<!doctype html|^<html/i.test(body)) file = htmlFile(body);
+  // 맨 뒤 코드블록부터 거꾸로 보며 처음으로 제대로 읽히는 것을 쓴다.
+  for (let i = blocks.length - 1; i >= 0 && !file; i--) {
+    const lang = (blocks[i][1] || '').toLowerCase(), body = bodyOf(blocks[i]);
+    if (lang === 'json' || lang === 'html' || /^\s*[{<]/.test(body)) tried = true; // 파이썬 예시 같은 다른 코드블록은 파일 시도로 치지 않는다
+    file = fileFromBlock(lang, body);
+  }
+  if (open !== -1) {
+    // 닫히지 않은 코드블록: 내용이 사실상 끝났으면(</html>로 끝나거나 JSON이 온전하면) 살리고, 아니면 버린다.
+    const tail = rest.slice(open), m = tail.match(/^```[ \t]*([a-z]*)([^\n]*)\n?([\s\S]*)$/i);
+    if (!file && m) {
+      tried = true;
+      const lang = (m[1] || '').toLowerCase(), body = (/^\s*[{<\[]/.test(m[2]) ? m[2] : '') + '\n' + m[3];
+      const html = body.match(/<!doctype html[\s\S]*<\/html>|<html[\s\S]*<\/html>/i);
+      file = html ? htmlFile(html[0].trim()) : (lang === 'html' ? null : fileFromBlock(lang, body));
+    }
+    text = text.slice(0, text.length - tail.length);
+  } else if (!blocks.length) {
+    // 코드블록 없이 맨 뒤에 HTML 문서나 {"type": …} JSON을 그냥 붙인 경우
+    const html = text.match(/<!doctype html[\s\S]*<\/html>|<html[\s\S]*<\/html>/i);
+    if (html && (file = htmlFile(html[0].trim()))) { tried = true; text = text.replace(html[0], ''); }
     else {
-      try {
-        const o = JSON.parse(body);
-        file = o && o.type === 'html' && typeof o.html === 'string' ? htmlFile(o.html) : validate(o);
-      } catch { file = null; }
+      const k = text.search(/\{\s*"type"\s*:\s*"(?:hwpx|pptx|xlsx|flow|poster|image|html)"/);
+      if (k !== -1) {
+        tried = true;
+        file = fileFromBlock('', text.slice(k));
+        if (file) text = text.slice(0, k) + '\n' + text.slice(text.lastIndexOf('}') + 1);
+      }
     }
   }
   text = text.replace(fence, '').replace(/\n{3,}/g, '\n\n').trim();
-  return {text, file, open: open !== -1};
+  return {text, file, open: open !== -1 && !file, bad: tried && !file};
 }
 
 // ---- 그림: OpenAI Images API ----
@@ -268,7 +309,7 @@ function mockRaw(q) {
 // AI 대화는 모노라우터(Anthropic 형식, 강사 키)만 쓴다. 빠른 모드(speed:fast) 고정,
 // 모드: 가볍고 빠르게 = effort medium, 똑똑하고 신중하게 = effort max.
 const MONO_MODEL = 'claude-opus-5-5';
-const MONO_MAX_TOKENS = 16000;
+const MONO_MAX_TOKENS = 32000; // 똑똑 모드(effort max)는 생각에 토큰을 많이 써서 16000이면 긴 파일이 끝나기 전에 잘렸다
 async function monoRouter(env, messages, effort, system) {
   if (!env.MONOROUTER_KEY) return {error:'AI 연결이 아직 설정되지 않았어요.', status:503};
   try {
@@ -355,8 +396,8 @@ async function chat(request, env) {
     if (!out) return json({error:'AI 응답이 비어 있어요.'}, 502);
     return json({text:out, choices, file, model});
   }
-  let {text, file, open} = splitReply(raw);
-  let note = '';
+  let {text, file, open, bad} = splitReply(raw);
+  let note = bad && !open ? '\n\n(파일을 만들다가 모양이 틀어져 못 만들었어요. "다시 만들어 줘"라고 보내 보세요.)' : '';
   if (file && file.type === 'image') {
     const img = await drawImage(file, env, ip, mock);
     if (img.b64) file = {type:'image', title:file.title, prompt:file.prompt, b64:img.b64};
