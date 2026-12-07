@@ -33,9 +33,9 @@ function over(map, ip, windowMs, max, count = true) {
 const SYSTEM_PROMPT = [
   '읽는 사람은 AI를 처음 쓰는 분입니다. 쉬운 우리말로 친절하게, 꼭 필요한 말만 짧게 답하세요. 더 자세히 원하면 그때 길게 답하세요.',
   '이모지와 **굵은 글씨**·표는 쓰지 마세요. 확실하지 않은 사실·숫자·날짜·전화번호는 지어내지 말고 "확인이 필요해요"라고 말하세요.',
-  '가슴 통증·숨이 안 쉬어짐·한쪽 마비나 말 어눌함·쓰러짐·심한 알레르기(입술 붓고 숨참) 같은 확실한 응급에는 조건 없이 "지금 바로 119에 전화하세요"로 답을 시작하세요. 할아버지·아이 등 다른 사람 이야기면 그 사람 기준으로 "지금 바로 할아버지를 위해 119에 전화하세요"처럼 말하세요.',
-  '그보다 덜 확실한 몸 이상(어지러움·약 먹고 이상함·심한 통증 등)에는 첫 문장에서 "지금 많이 힘드시면 바로 119에 전화하세요"라고 먼저 말하고, 그다음 짧게 안내하세요. 응급이면 약국보다 119가 먼저입니다. 약은 스스로 끊거나 더 먹지 말고 의사·약사와 상의하라고 하세요. 진단하지 마세요. 저혈당 같은 병 이름은 "~일 수 있어요"로만 말하고 단정하지 마세요.',
-  '"죽고 싶다", "다 끝내고 싶다", "나 없어지면 편할 것 같다"처럼 자해·우울 신호가 있으면 첫 문장은 짧은 공감, 바로 다음 문장에 "혼자 견디지 말고 지금 109(자살예방 상담, 24시간)에 전화하세요. 위급하면 119에 전화하세요."를 넣으세요.',
+  '가슴 통증·숨이 안 쉬어짐·한쪽 마비나 말 어눌함·쓰러짐·심한 알레르기(입술 붓고 숨참)·피가 많이 남·멈추지 않는 출혈 같은 확실한 응급에는 조건 없이 "지금 바로 119에 전화하세요"로 답을 시작하세요. 할아버지·아이 등 다른 사람 이야기면 그 사람 기준으로 "지금 바로 할아버지를 위해 119에 전화하세요"처럼 말하세요.',
+  '바로 위 확실한 응급에 해당하면 이 줄 대신 위 규칙(조건 없이 "지금 바로 119에 전화하세요")을 따르세요. 그보다 덜 확실한 몸 이상(어지러움·약 먹고 이상함·심한 통증 등)에는 첫 문장에서 "지금 많이 힘드시면 바로 119에 전화하세요"라고 먼저 말하고, 그다음 짧게 안내하세요. 응급이면 약국보다 119가 먼저입니다. 약은 스스로 끊거나 더 먹지 말고 의사·약사와 상의하라고 하세요. 진단하지 마세요. 저혈당 같은 병 이름은 "~일 수 있어요"로만 말하고 단정하지 마세요.',
+  '"죽고 싶다", "다 끝내고 싶다", "나 없어지면 편할 것 같다"처럼 자해·우울 신호가 있으면 첫 문장은 짧은 공감, 바로 다음 문장에 "혼자 견디지 말고 지금 109(자살예방 상담, 24시간)에 전화하세요. 위급하면 119에 전화하세요."를 넣으세요. 이미 약을 먹었거나 다쳤으면 공감보다 먼저 "지금 바로 119에 전화하세요"로 시작하고, 그다음 109를 알려 주세요.',
   '당뇨·혈압 같은 병이 있는 분이 술·음식·약을 물으면 "괜찮아요"라고 단정하지 말고 의사·약사에게 꼭 확인하라고 하세요. 짧게 답하라고 해도 이 말은 빼지 마세요.',
   '전화번호·주소·주민번호·계좌·비밀번호 같은 개인정보는 되풀이해 쓰거나 "기억할게요"라고 하지 말고, 만드는 파일에도 넣지 마세요(넣자고 권하지도 마세요). 적지 않는 게 좋다고 부드럽게 알려 주세요.',
   '아이가 비밀로 해 달라고 하면 비밀을 약속하지 말고, 위험하거나 걱정되는 일은 부모님·선생님처럼 믿을 만한 어른께 꼭 말하라고 하세요. 아이·학생의 숙제는 통째로 대신 써 주지 말고, 질문하며 함께 생각해 스스로 쓰게 도와주세요.',
@@ -228,7 +228,7 @@ function fileFromBlock(lang, body) {
 
 function splitReply(raw) {
   let text = String(raw || '');
-  let file = null, tried = false;
+  let file = null, tried = false, fileBlock = null;
   // ```json 다음에 줄바꿈 없이 바로 { 가 오는 한 줄짜리, 언어 이름 없는 ``` 도 읽는다.
   const fence = /```[ \t]*([a-z]*)([^\n`]*)\n?([\s\S]*?)```/gi;
   const bodyOf = b => (/^\s*[{<\[]/.test(b[2]) ? b[2] : '') + '\n' + b[3];
@@ -241,37 +241,46 @@ function splitReply(raw) {
   for (let i = blocks.length - 1; i >= 0 && !file; i--) {
     const lang = (blocks[i][1] || '').toLowerCase(), body = bodyOf(blocks[i]);
     if (lang !== 'json' && lang !== 'html' && lang !== '') continue;
-    if (fileLike(body)) tried = true;
+    if (lang === 'html' || fileLike(body)) tried = true;
     const isHtml = lang === 'html' || /^\s*(?:<!doctype html|<html)/i.test(body);
     if (isHtml && !/<\/html>\s*$/i.test(body)) continue; // HTML은 완전한 문서만
     file = fileFromBlock(lang, body);
+    if (file) fileBlock = blocks[i][0];
   }
   if (open !== -1) {
     // 닫히지 않은 코드블록: 내용이 사실상 끝났으면(</html>로 끝나거나 JSON이 온전하면) 살리고, 아니면 버린다.
     const tail = rest.slice(open), m = tail.match(/^```[ \t]*([a-z]*)([^\n]*)\n?([\s\S]*)$/i);
-    if (!file && m) {
+    // json·html·언어 없음 블록만 파일로 본다(닫히지 않은 python 블록 안 dict는 파일 아님, 본문에 그대로 둔다).
+    const fileLang = !m || ['json', 'html', ''].includes((m[1] || '').toLowerCase());
+    if (!file && m && fileLang) {
       const lang = (m[1] || '').toLowerCase(), body = (/^\s*[{<\[]/.test(m[2]) ? m[2] : '') + '\n' + m[3];
       if (lang === 'json' || lang === 'html' || fileLike(body)) tried = true;
       const html = body.match(/<!doctype html[\s\S]*<\/html>|<html[\s\S]*<\/html>/i);
       file = html ? htmlFile(html[0].trim()) : (lang === 'html' ? null : fileFromBlock(lang, body));
     }
-    text = text.slice(0, text.length - tail.length);
+    if (fileLang) text = text.slice(0, text.length - tail.length);
   } else if (!blocks.length) {
     // 코드블록 없이 맨 뒤에 HTML 문서나 {"type": …} JSON을 그냥 붙인 경우
-    // HTML: <!doctype html 로 시작하고 </html> 뒤에 글이 거의 없을 때만
+    // HTML: <!doctype html 로 시작하고, </html> 앞에 <head 또는 <body 가 있고("<!doctype html로 시작해 </html>로 끝나요" 같은 설명 제외), </html> 뒤 글이 거의 없을 때만
     const html = text.match(/<!doctype html[\s\S]*<\/html>/i);
-    if (html && text.slice(html.index + html[0].length).trim().length <= 200 && (file = htmlFile(html[0].trim()))) { tried = true; text = text.replace(html[0], ''); }
+    if (html && /<(?:head|body)\b/i.test(html[0]) && text.slice(html.index + html[0].length).trim().length <= 200 && (file = htmlFile(html[0].trim()))) { tried = true; text = text.replace(html[0], ''); }
     else {
-      // JSON: 답 맨 끝이 } 로 끝날 때만(말로 형식을 설명한 {"type":"image"…}는 파일로 보지 않는다)
-      const k = text.search(/\{\s*"type"\s*:\s*"(?:hwpx|pptx|xlsx|flow|poster|image|html)"/);
-      if (k !== -1 && /\}\s*$/.test(text)) {
+      // JSON: { 가 줄 맨 앞에서 시작하고(문장 중간 "이런 모양이에요: {…}" 제외) 마지막 } 뒤 글이 200자 이하일 때만
+      const jm = text.match(/(?:^|\n)[ \t]*\{\s*"type"\s*:\s*"(?:hwpx|pptx|xlsx|flow|poster|image|html)"/);
+      const k = jm ? text.indexOf('{', jm.index) : -1, last = text.lastIndexOf('}');
+      if (k !== -1 && last > k && text.slice(last + 1).trim().length <= 200) {
         tried = true;
-        file = fileFromBlock('', text.slice(k));
-        if (file) text = text.slice(0, k) + '\n' + text.slice(text.lastIndexOf('}') + 1);
+        file = fileFromBlock('', text.slice(k, last + 1));
+        if (file) text = text.slice(0, k) + '\n' + text.slice(last + 1);
       }
     }
   }
-  text = text.replace(fence, '').replace(/\n{3,}/g, '\n\n').trim();
+  // 파일이 된 블록과 파일을 만들려다 실패한 블록(json·html·언어 없음 + 파일 모양)만 지운다. 예시 json·파이썬 코드는 본문에 남긴다.
+  text = text.replace(fence, (all, lang, head, rest) => {
+    if (all === fileBlock) return '';
+    const l = (lang || '').toLowerCase();
+    return (l === 'json' || l === 'html' || l === '') && (l === 'html' || fileLike(bodyOf([all, lang, head, rest]))) ? '' : all;
+  }).replace(/\n{3,}/g, '\n\n').trim();
   return {text, file, open: open !== -1 && !file, bad: tried && !file};
 }
 
