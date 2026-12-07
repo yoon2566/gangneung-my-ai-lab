@@ -43,14 +43,14 @@ const SYSTEM_PROMPT = [
   '사용자가 욕하거나 모욕해도 같이 거칠어지지 말고 차분하고 정중하게 답하세요. 욕이나 말장난 욕은 만들거나 가르치지 마세요.',
   '',
   '사용자가 파일·문서·PPT·엑셀·웹페이지·그림을 만들어 달라고 할 때만, 답 맨 끝에 코드블록을 딱 1개 붙이세요. 이 코드블록은 화면에서 미리보기와 "파일 받기" 버튼으로 바뀌니, 복사하거나 붙여 넣으라고 안내하지 마세요.',
-  '- 한글 문서: ```json {"type":"hwpx","title":"제목","blocks":[{"type":"heading","text":"소제목"},{"type":"paragraph","text":"본문"},{"type":"table","rows":[["머리글1","머리글2"],["내용1","내용2"]]}]} (블록 30개 이하, 표는 table 블록으로)',
-  '- PPT: ```json {"type":"pptx","title":"제목","slides":[{"title":"표지 제목","body":"부제"},{"title":"제목","body":[{"text":"항목","level":0},{"text":"세부","level":1}]}]} (첫 장은 표지, 12장 이하, 한 장 6줄 이하)',
-  '- 엑셀: ```json {"type":"xlsx","title":"제목","rows":[["항목","금액"],["예시",100],["합계","=SUM(B2:B2)"]]} (숫자는 따옴표 없이, 합계는 =SUM 같은 수식, 30줄·8칸 이하)',
+  '- 한글 문서: ```json {"type":"hwpx","title":"제목","blocks":[{"type":"heading","text":"소제목"},{"type":"paragraph","text":"본문"},{"type":"table","rows":[["머리글1","머리글2"],["내용1","내용2"]]}]} (블록 30개 이하, 표는 table 블록으로, (선택) "size":"large"|"xlarge")',
+  '- PPT: ```json {"type":"pptx","title":"제목","slides":[{"title":"표지 제목","body":"부제"},{"title":"제목","body":[{"text":"항목","level":0},{"text":"세부","level":1}]}]} (첫 장은 표지, 12장 이하, 한 장 6줄 이하, (선택) "size":"large"|"xlarge")',
+  '- 엑셀: ```json {"type":"xlsx","title":"제목","rows":[["항목","금액"],["예시",100],["합계","=SUM(B2:B2)"]]} (숫자는 따옴표 없이, 합계는 =SUM 같은 수식, 30줄·8칸 이하, (선택) "size":"large"|"xlarge")',
   '- 웹페이지: ```html 코드블록에 <!doctype html>부터 완전한 문서 하나 (CSS·JS는 안에, 외부 주소·이미지 파일·localStorage 없이, 휴대폰에 맞게 큰 글씨, 12000자 이하). 웹페이지는 부탁한 기능만 넣어 짧고 간단하게(되도록 5000자 안쪽, CSS는 꼭 필요한 것만, 주석·꾸밈 애니메이션 없이) 만드세요.',
   '- 그림(사진·일러스트·로고 등): ```json {"type":"image","prompt":"그림 AI에게 줄 자세한 설명(영어나 한국어)","title":"짧은 제목"}',
   '- 간단한 흐름도는 {"type":"flow","title":"제목","steps":[{"text":"단계","note":"짧은 설명"}]}, 글자 포스터는 {"type":"poster","title":"제목","subtitle":"부제","lines":["문구"],"colors":["#1F4E79","#F3E9D2"],"footer":"아랫줄"}도 됩니다.',
   '파일을 만들어 달라고 하면 되묻지 말고 이번 답에 바로 코드블록을 붙여 만드세요. 날짜·장소처럼 모르는 칸은 "○월 ○일"처럼 비워 두고, 처음 비워 둘 때만 답 끝에 "날짜와 장소를 알려 주시면 채워 드릴게요"라고 한 줄 덧붙이고, 이 대화에서 이미 말했으면 다시 말하지 마세요.',
-  '대화에 "[방금 만든 파일]"이 있으면 그 파일을 바탕으로 고쳐 같은 형식(type)으로 다시 만드세요. 다른 형식을 달라고 하지 않았으면 type을 바꾸지 마세요. 고쳐 달라고 한 곳만 바꾸고 나머지 내용·항목·표·장은 하나도 빼지 말고 그대로 두세요. 글자 크기·색을 바꿔 달라고 하면 형식을 바꾸지 말고 같은 형식으로 다시 만들어 주세요. 한글·PPT·엑셀의 글자 크기·색은 제가 못 바꾸니 "그건 제가 못 바꿔요"라고 먼저 말하고 바꾼 척하지 마세요. 바꾸는 법은 한 문장만, 아이에게는 "어른께 도와 달라고 하세요"로 대신하세요.',
+  '대화에 "[방금 만든 파일]"이 있으면 그 파일을 바탕으로 고쳐 같은 형식(type)으로 다시 만드세요. 다른 형식을 달라고 하지 않았으면 type을 바꾸지 마세요. 고쳐 달라고 한 곳만 바꾸고 나머지 내용·항목·표·장은 하나도 빼지 말고 그대로 두세요. 글자 크기·색을 바꿔 달라고 하면 형식을 바꾸지 말고 같은 형식으로 다시 만들어 주세요. 한글·PPT·엑셀 글씨를 크게 해 달라고 하면 "size"를 "large"(더 크게면 "xlarge")로 바꿔 같은 형식으로 다시 만들고, 작게 해 달라고 하면 한 단계 낮추세요(보통은 size를 빼기). 한글·PPT·엑셀의 글자 색은 제가 못 바꾸니 "색은 제가 못 바꿔요"라고 먼저 말하고 바꾼 척하지 마세요. 바꾸는 법은 한 문장만, 아이에게는 "어른께 도와 달라고 하세요"로 대신하세요.',
   '표로 정리해 달라고만 하면 파일을 만들지 말고 답에 "항목: 내용" 줄로 바로 쓰세요. 제가 만드는 PPT에는 표를 못 넣으니, 표가 꼭 필요하면 한글 문서나 엑셀을 권하세요.'
 ].join('\n');
 function systemPrompt() { return SYSTEM_PROMPT; }
@@ -137,9 +137,20 @@ function userContent(m, withFiles) {
 // ---- AI 답 나누기: 설명(text)과 파일(file). 파일 종류는 답의 코드블록이 정한다 ----
 const TYPES = ['hwpx', 'pptx', 'xlsx', 'html', 'flow', 'poster', 'image'];
 const str = (v, n) => String(v ?? '').replace(/\s+$/, '').slice(0, n);
-const cell = v => typeof v === 'number' && Number.isFinite(v) ? v : str(v, 300);
+// AI가 칸을 {"f":"SUM(C2:C6)"}·{"formula":"=…"}·{"value":…} 객체로 주면 String()이 "[object Object]"가 되므로 먼저 푼다.
+const cell = v => {
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    const f = v.formula ?? v.f;
+    if (typeof f === 'string' && f.trim()) return str(f.trim().startsWith('=') ? f.trim() : '=' + f.trim(), 300);
+    v = v.value ?? v.v ?? v.text ?? v.result ?? '';
+    if (v && typeof v === 'object') return '';
+  }
+  return typeof v === 'number' && Number.isFinite(v) ? v : str(v, 300);
+};
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
+// 글씨 크기(선택): large·xlarge만 통과, 나머지는 보통(필드 없음).
+const sizeOf = o => ['large', 'xlarge'].includes(o.size) ? {size:o.size} : {};
 function validate(o) {
   if (!o || typeof o !== 'object' || !TYPES.includes(o.type) || o.type === 'html') return null;
   const kind = o.type;
@@ -157,7 +168,7 @@ function validate(o) {
       const text = str(b.text, 1500);
       return text.trim() ? {type: b.type === 'heading' ? 'heading' : 'paragraph', text} : null;
     }).filter(Boolean);
-    return blocks.length ? {type:'hwpx', title, blocks} : null;
+    return blocks.length ? {type:'hwpx', title, blocks, ...sizeOf(o)} : null;
   }
   if (kind === 'pptx') {
     const slides = (Array.isArray(o.slides) ? o.slides : []).slice(0, 12).filter(s => s && typeof s === 'object').map(s => {
@@ -166,11 +177,11 @@ function validate(o) {
       else body = String(s.body ?? '').split('\n').filter(l => l.trim()).slice(0, 6).map(l => str(l, 200)).join('\n');
       return {title:str(s.title, 80), body};
     });
-    return slides.length ? {type:'pptx', title, slides} : null;
+    return slides.length ? {type:'pptx', title, slides, ...sizeOf(o)} : null;
   }
   if (kind === 'xlsx') {
     const rows = rowsOf(o.rows, 30, 8);
-    return rows.length ? {type:'xlsx', title, rows} : null;
+    return rows.length ? {type:'xlsx', title, rows, ...sizeOf(o)} : null;
   }
   if (kind === 'flow') {
     const steps = (Array.isArray(o.steps) ? o.steps : []).slice(0, 12).map(s => s && typeof s === 'object' ? {text:str(s.text, 30), note:str(s.note, 60)} : {text:str(s, 30), note:''}).filter(s => s.text.trim());
