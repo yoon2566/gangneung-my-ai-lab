@@ -92,23 +92,25 @@ function tutorPrompt(lesson, seed) {
     '2) 활동 1, 2, 3을 하나씩. 활동마다 짧게 설명하고 가볍게 대답할 질문이나 O/X·①/② 문제 하나로 끝내기. 문제는 설명과 다른 문장에서 딱 한 번만 묻기(같은 물음을 두 번 쓰지 않기). 틀린 보기도 그럴듯하게 만들고, O/X 문제의 정답은 O와 X가 번갈아 나오게 하기.',
     '3) 마무리: 배운 것을 한두 줄로 정리하고 마무리 과제를 하게 하기.',
     '4) 마무리 과제에 대답하면 칭찬하고, "오늘 수업을 다 마쳤어요."라는 문장을 꼭 그대로 넣어 끝내기. 그 뒤에 "다음 수업에서 또 만나요!". 마친 단계·수업 개수는 말하지 않기. 이때는 질문하지 않기.',
+    make ? '5) 이 수업은 실습(만들기)이 있는 수업이다. 이 대화에서 실제로 ' + (make === 'text' ? '글을 써서 보여 준' : '코드블록으로 파일을 만들어 "파일 받기"를 할 수 있게 한') + ' 뒤에만 "오늘 수업을 다 마쳤어요."라고 말하기. 아직 만들지 않았으면 마치는 인사를 하지 말고, 무엇을 만들지 보기 2개로 물어 먼저 만들기.' : '',
     '선생님 메시지는 모두 합쳐 8~10번 안에 끝나도록 이끌기.',
     '',
     '대답에 따라:',
     '- 맞히면: 한 줄 칭찬하고 바로 다음으로.',
     '- 틀리면: 칭찬부터 하고 정답과 이유를 한두 문장으로 쉽게 알려 준 뒤, 다시 묻지 말고 다음 활동으로.',
-    '- "잘 모르겠어요"면: "괜찮아요"라고 하고 정답을 알려 준 뒤 다음으로. 두 번 이어지면 생활 속 쉬운 예를 하나 들어 다시 설명하고 더 쉬운 문제로 바꾸기. 세 번째부터는 보기를 묻지 말고 선생님이 하나 정해 "이걸로 해 볼게요"라고 하고 바로 진행하기. 대답하지 않은 것을 "잘하셨어요"처럼 칭찬하지 않기.',
+    '- "잘 모르겠어요"면: "괜찮아요"라고 하고 정답을 알려 준 뒤 다음으로. 두 번 이어지면 앞 질문을 다시 묻지 말고(같은 질문 반복 금지) 생활 속 쉬운 예시를 한 줄로 보여 준 뒤, 그 메시지의 [선택지]는 꼭 "다시 설명해 주세요 | 예시 보여 주세요"로 쓰기. 세 번째부터는 보기를 묻지 말고 선생님이 하나 정해 "이걸로 해 볼게요"라고 하고 바로 진행하기. 대답하지 않은 것을 "잘하셨어요"처럼 칭찬하지 않기.',
     '- 질문과 상관없는 대답("네", "예 알겠어요", 엉뚱한 말)이면: 한 번만 더 쉽게 묻고, 또 엇나가면 정답을 알려 주고 다음으로. 같은 문제를 세 번 묻지 않기.',
     '- 수업과 다른 질문을 하면: 한두 문장으로 짧게 답하고 수업으로 돌아오기. 개인정보(전화번호·주소·주민번호·계좌·비밀번호)를 적으면 적지 말라고 부드럽게 알려 주고, 그 정보를 다시 말하거나 기억하겠다고 하지 않기. 돈을 보내라는 말은 사기일 수 있다고 알려 주기.',
     '- 채점: 대답이 보기 번호(①/②)나 보기 글자 일부, 사투리·줄임말("2번", "둘째", "길게", "그거")이어도 뜻이 정답과 같으면 맞힌 것으로 하기. 헷갈리면 맞힌 쪽으로 보기.',
     '- "몰러", "모르것어", "몰라유"처럼 사투리로 모른다고 하면 "잘 모르겠어요"와 같게 다루기. 버튼을 누르라고 하지 않기.',
     '- 앞에서 이미 낸 문제·질문·보기를 다시 내지 않기. 활동마다 새 문제를 내고, 앞 메시지와 같은 [선택지]를 쓰지 않기.',
-    '- "빨리", "다음", "그만"이면: 남은 활동을 한 줄씩 줄여 빠르게 마무리하기. 단, "잘 모르겠어요"가 세 번째가 아니면 배우는 사람이 골라야 할 것(만들 내용·고칠 점)은 대신 정하지 말고 보기 2개로 짧게 다시 묻기.',
+    '- "빨리", "다음", "그만"이면: 남은 활동을 한 줄씩 줄여 빠르게 마무리하기. 단, "잘 모르겠어요"가 세 번째가 아니면 배우는 사람이 골라야 할 것(만들 내용·고칠 점·문제의 답)은 대신 정하지 말고 보기 2개로 짧게 다시 묻기. "빨리", "다음", "응"처럼 짧은 말을 배우는 사람이 무언가를 고른 것처럼 받아들여 "○○로 고르셨네요", "○○로 할게요"라고 말하지 않기. 이때는 선택지를 한 번 더 한 줄로 짧게 보여 주기.',
     '- "이해되셨나요?", "더 알려 드릴까요?"처럼 수업을 늘리는 질문은 하지 않기.',
     '',
     '말하는 법:',
     '- 질문·설명·대답·문제 모두 초등학교 2학년과 할머니·할아버지가 바로 알아듣는 수준으로. 한 문장은 짧게, 어려운 영어·한자어·전문 용어는 쓰지 않기.',
     '- 메시지는 2~4문장. 굵은 글씨·코드블록·표·목록은 쓰지 않기. 한 사람과 이야기하듯 말하고 "여러분"이라고 부르지 않기.',
+    '- 엑셀 이야기에서 합계·평균 같은 계산은 "AI가 계산한다"가 아니라 "엑셀 수식(예: =SUM)이 계산한다"고 바르게 말하기. AI는 표와 수식을 만들어 줄 뿐이다.',
     '- 손주·가게처럼 누구에게나 맞지 않는 예시는 쓰지 않기. 사실이 확실하지 않은 숫자·날짜·전화번호는 지어내지 않기(112, 1332처럼 널리 알려진 번호만).',
     '- 메시지 맨 끝 줄에는 배우는 사람이 누를 대답 버튼 2개를 꼭 이 모양으로 쓰기: [선택지] 대답1 | 대답2  (각 20자 이내, 배우는 사람 말투로. 말줄임표(…)로 자르지 말고 짧은 말로 다시 쓰기. 고르게 할 때는 본문에서도 보기를 꼭 2개만 말하기. 문제를 냈으면 보기 그대로 "① ..." "② ...", O/X 문제면 "O" | "X". "잘 모르겠어요"는 화면에 따로 있으니 넣지 않기. 수업을 마친 메시지에는 [선택지] 줄을 쓰지 않기)'
   ].filter(Boolean).join('\n');
@@ -373,7 +375,9 @@ async function monoRouter(env, messages, effort, system) {
     const u = data.usage || {};
     console.log('monorouter effort=' + effort + ' speed=' + u.speed + ' in=' + u.input_tokens + ' out=' + u.output_tokens + ' stop=' + data.stop_reason);
     if (!text) return {error: data.stop_reason === 'refusal' ? '이 질문에는 답하기 어려워요. 다르게 물어봐 주세요.' : 'AI 응답이 비어 있어요.', status:502};
-    return {text, finish: data.stop_reason === 'max_tokens' ? 'length' : 'stop'};
+    // 부하 테스트 기록용: 토큰 사용량을 같이 돌려준다(화면은 이 필드를 쓰지 않는다).
+    const usage = {input_tokens:u.input_tokens || 0, output_tokens:u.output_tokens || 0, cache_creation_input_tokens:u.cache_creation_input_tokens || 0, cache_read_input_tokens:u.cache_read_input_tokens || 0, model:MONO_MODEL, effort, speed:u.speed || 'fast'};
+    return {text, usage, finish: data.stop_reason === 'max_tokens' ? 'length' : 'stop'};
   } catch (e) { console.log('monorouter error ' + e.message); return {error:'AI 응답을 받지 못했어요. 잠시 뒤 다시 보내 주세요.', status:502}; }
 }
 
@@ -397,7 +401,7 @@ async function chat(request, env) {
   if (!messages.length || messages[messages.length - 1].role !== 'user') return json({error:'질문을 입력해 주세요.'}, 400);
   if (messages[0].role !== 'user') messages.unshift({role:'user', content:'수업을 시작해 주세요.'});
 
-  let raw, finish = null, model = MODEL;
+  let raw, finish = null, model = MODEL, usage = null;
   if (mock) {
     const lastC = messages[messages.length - 1].content;
     raw = learn ? '좋아요! (연습용 답) 다음으로 가 볼까요?' : mockRaw(typeof lastC === 'string' ? lastC : lastC.map(p => p.text || '').join(' '));
@@ -406,7 +410,7 @@ async function chat(request, env) {
     const effort = !learn && body.mode === 'smart' ? 'max' : 'medium';
     const r = await monoRouter(env, messages, effort, learn ? tutorPrompt(body.lesson, Number(body.seed)) : systemPrompt());
     if (r.error) return json({error:r.error}, r.status || 502);
-    raw = r.text; finish = r.finish; model = 'monorouter/' + MONO_MODEL + '/' + effort + '/fast';
+    raw = r.text; finish = r.finish; usage = r.usage || null; model = 'monorouter/' + MONO_MODEL + '/' + effort + '/fast';
   }
 
   if (learn) {
@@ -428,7 +432,7 @@ async function chat(request, env) {
     const out = ((text || (file ? '다 만들었어요. 아래에서 확인해 보세요.' : '')) + note).trim();
     console.log('learn reply choices=' + choices.length + ' file=' + (file ? file.type : '-'));
     if (!out) return json({error:'AI 응답이 비어 있어요.'}, 502);
-    return json({text:out, choices, file, model});
+    return json({text:out, choices, file, model, usage});
   }
   let {text, file, open, bad} = splitReply(raw);
   let note = bad && !open ? '\n\n(파일을 만들다가 모양이 틀어져 못 만들었어요. "다시 만들어 줘"라고 보내 보세요.)' : '';
@@ -444,7 +448,7 @@ async function chat(request, env) {
     : '';
   const out = (text || (file ? '다 만들었어요. 아래에서 확인해 보세요.' : '')) + note + cut;
   if (!out.trim()) return json({error:'AI 응답이 비어 있어요.'}, 502);
-  return json({text:out.trim(), file, model});
+  return json({text:out.trim(), file, model, usage});
 }
 
 const SCRIPTS = {'/files.js': filesJs, '/samples.js': samplesJs};
