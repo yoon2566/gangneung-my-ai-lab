@@ -227,9 +227,11 @@ function calcRows(rows){
   const FN={SUM:a=>a.reduce((s,x)=>s+x,0),AVERAGE:a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0,MIN:a=>a.length?Math.min(...a):0,MAX:a=>a.length?Math.max(...a):0};
   function evalF(f){
     let s=f.toUpperCase().replace(/("[^"]*")|\s+/g,(m,q)=>q||'');
-    // SUMIF(범위,"조건",합칠범위)·COUNTIF(범위,"조건"): 조건은 같음 또는 >,<,>=,<=,<> 숫자
+    // SUMIF(범위,"조건",합칠범위)·COUNTIF(범위,"조건"): 조건은 같음 또는 >,<,>=,<=,<> 숫자, 글자 조건은 *·? 와일드카드
+    // 엑셀 규칙: * 아무 글자 여러 개, ? 한 글자, ~ 뒤의 * ? ~ 는 글자 그대로. 와일드카드는 글자 칸에만 맞는다(숫자·빈 칸은 안 맞음).
+    const wild=t=>{let re='',w=false;for(let i=0;i<t.length;i++){const ch=t[i];if(ch==='~'&&/[*?~]/.test(t[i+1]||'')){re+='\\'+t[++i];continue}if(ch==='*'){re+='[\\s\\S]*';w=true}else if(ch==='?'){re+='[\\s\\S]';w=true}else re+=/[.+^${}()|[\]\\\/-]/.test(ch)?'\\'+ch:ch}return {re:new RegExp('^'+re+'$','i'),w}};
     const cells=(a,b)=>{const m1=a.match(/^([A-Z]+)(\d+)$/),m2=b.match(/^([A-Z]+)(\d+)$/),out=[];for(let r=Math.min(+m1[2],+m2[2]);r<=Math.max(+m1[2],+m2[2]);r++)for(let c=Math.min(col(m1[1]),col(m2[1]));c<=Math.max(col(m1[1]),col(m2[1]));c++)out.push(val(r-1,c));return out};
-    const hit=(v,k)=>{const m=k.match(/^(>=|<=|<>|>|<|=)?(.*)$/),op=m[1]||'=',t=m[2];const n=v===''||v==null||isNaN(v)?NaN:Number(v);if(op!=='='&&op!=='<>'){if(isNaN(n)||t===''||isNaN(t))return false;const x=Number(t);return op==='>'?n>x:op==='<'?n<x:op==='>='?n>=x:n<=x}const eq=t!==''&&!isNaN(t)?n===Number(t):String(v??'').toUpperCase()===t;return op==='='?eq:!eq};
+    const hit=(v,k)=>{const m=k.match(/^(>=|<=|<>|>|<|=)?(.*)$/),op=m[1]||'=',t=m[2];if((op==='='||op==='<>')&&/[*?~]/.test(t)){const p=wild(t),ok=p.w?(typeof v==='string'&&v!==''&&p.re.test(v)):p.re.test(String(v??''));return op==='='?ok:!ok}const n=v===''||v==null||isNaN(v)?NaN:Number(v);if(op!=='='&&op!=='<>'){if(isNaN(n)||t===''||isNaN(t))return false;const x=Number(t);return op==='>'?n>x:op==='<'?n<x:op==='>='?n>=x:n<=x}const eq=t!==''&&!isNaN(t)?n===Number(t):String(v??'').toUpperCase()===t;return op==='='?eq:!eq};
     s=s.replace(/(SUMIF|COUNTIF)\(\$?([A-Z]+)\$?(\d+):\$?([A-Z]+)\$?(\d+),("[^"]*"|-?[\d.]+)(?:,\$?([A-Z]+)\$?(\d+):\$?([A-Z]+)\$?(\d+))?\)/g,(_,fn,c1,r1,c2,r2,k,c3,r3,c4,r4)=>{const crit=k.replace(/^"|"$/g,''),src=cells(c1+r1,c2+r2),sum=c3?cells(c3+r3,c4+r4):src;let t=0;src.forEach((v,i)=>{if(hit(v,crit))t+=fn==='COUNTIF'?1:(typeof sum[i]==='number'?sum[i]:(sum[i]!==''&&sum[i]!=null&&!isNaN(sum[i])?Number(sum[i]):0))});return '('+t+')'});
     // SUM(B2,D2:F2,100)처럼 칸·범위·숫자를 쉼표로 섞어 쓴 것도 푼다
     const ARG='\\$?[A-Z]+\\$?\\d+(?::\\$?[A-Z]+\\$?\\d+)?|-?[\\d.]+';
